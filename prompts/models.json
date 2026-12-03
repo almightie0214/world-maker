@@ -1,6 +1,6 @@
 [
   {"name": "gemini-4-argon", "argv": ["agy", "--model", "gemini-4-argon", "--effort", "medium"], "vision": true},
   {"name": "gemini-3.8-flash", "argv": ["agy", "--model", "gemini-3.8-flash", "--effort", "medium"], "vision": true},
-  {"name": "qwen3 (Colab)", "session": true, "bundle": "qwen-llm", "reasoning": "low"},
+  {"name": "qwen3 (Colab)", "session": true, "bundle": "qwen-llm", "reasoning": "low", "vision": true},
   {"name": "deepseek", "url": "https://api-cdn.thehive.ai/api/v3/chat/completions", "model": "deepseek-ai/deepseek-v4.1-flash-1017", "vision": true}
 ]

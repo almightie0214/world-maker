@@ -126,8 +126,15 @@ def stopped(calls):
 
 def test_race_keeps_highest_caught_and_releases_the_rest(race_ctx):
     race_ctx.world.race_grace = 30.0  # 셋 다 곧 끝나므로 '모두 끝남'에서 결정된다 — 순서에 흔들리지 않게
-    run, calls = runner({"H100": 1, "G4": 0, "A100": 0})
-    assert session._race(race_ctx, "wm-x", ["H100", "G4", "A100"], run, sets=1) == ("G4", "wm-x-g4")
+    all_started = threading.Barrier(3)
+    raw_run, calls = runner({"H100": 1, "G4": 0, "A100": 0})
+
+    def synced_run(argv):
+        if argv[3] == "new":
+            all_started.wait(timeout=5)
+        return raw_run(argv)
+
+    assert session._race(race_ctx, "wm-x", ["H100", "G4", "A100"], synced_run, sets=1) == ("G4", "wm-x-g4")
     assert sorted(n for v, n in calls if v == "new") == ["wm-x-a100", "wm-x-g4", "wm-x-h100"]
     assert stopped(calls) == ["a100", "h100"]
 

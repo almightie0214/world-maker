@@ -150,6 +150,6 @@
   },
   "qwen-llm": {
     "files": [],
-    "llm": "hf.co/Qwen/Qwen3-8B-GGUF:Qwen3-8B-Q4_K_M.gguf"
+    "llm": "hf.co/Qwen/Qwen2.5-VL-7B-Instruct-GGUF:Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf"
   }
 }

@@ -747,6 +747,12 @@ def test_runtime_gpu_handoff_waits_for_process_exit(runtime, monkeypatch, old, t
     monkeypatch.setattr(runtime, "comfy_alive", lambda timeout=3: True)  # /free 200·빈 큐와 무관하게 프로세스만 본다.
     monkeypatch.setattr(runtime, "_llm_alive", lambda timeout=3: True)  # 빈 /api/ps가 로딩 종료를 증명하지 못한다.
     monkeypatch.setattr(runtime, "_terminate", lambda proc: proc.terminated.set())
+    # Fake RuntimeProcess has no real POSIX process group; simulate group exit once proc exits.
+    if hasattr(runtime.os, "killpg"):
+        def fake_killpg(pid, sig):
+            if old_proc.poll() is not None:
+                raise ProcessLookupError(pid)
+        monkeypatch.setattr(runtime.os, "killpg", fake_killpg)
 
     def wait(timeout=None):
         assert timeout <= 120
