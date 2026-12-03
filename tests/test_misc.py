@@ -472,7 +472,8 @@ def test_idle_stop_prompt_uses_admitted_model(api, tmp_path, monkeypatch, sessio
 
 class RuntimeProcess:
     """수명 신호가 있는 subprocess 대역. 종료는 Event로만 진행한다."""
-    def __init__(self, *, done=False):
+    def __init__(self, *, done=False, pid=999999):
+        self.pid = pid
         self.done = threading.Event()
         self.terminated = threading.Event()
         if done:
