@@ -1,6 +1,6 @@
 # Kiln v2 — Unattended LLM Fine-Tuning & Evaluation Pipeline
 
-[![CI](https://github.com/almightie0214/world-maker-kiln/actions/workflows/ci.yml/badge.svg)](https://github.com/almightie0214/world-maker-kiln/actions/workflows/ci.yml)
+[![CI](https://github.com/almightie0214/world-maker/actions/workflows/ci.yml/badge.svg)](https://github.com/almightie0214/world-maker/actions/workflows/ci.yml)
 
 데이터 감사부터 LLM 학습·평가·배포 파일 회수까지 자동화하는 로컬 제어판입니다.
 Python/FastAPI 작업 큐가 Colab GPU 런타임을 제어하고, React/TypeScript UI에서 진행 상태와 결과를 확인합니다.
