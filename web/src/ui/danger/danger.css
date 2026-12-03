@@ -1,0 +1,39 @@
+/* 44px 컨트롤, 두 줄 선택 요약, 패딩·경계를 합쳐도 96px 안에 둔다.
+   이 높이는 portal과 상시 여백의 단일 규칙이다. 아래 탭 높이는 shell이 소유한다. */
+.wm-selection-area,
+.wm-selection-bar {
+  --wm-selection-height: 96px;
+}
+
+.wm-selection-area {
+  padding-bottom: calc(var(--wm-selection-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.wm-selection-bar {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: calc(var(--wm-selection-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--spacing-2) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-background-surface);
+}
+
+.wm-selection-bar .wm-selection-button,
+.wm-selection-actions button {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .wm-selection-area {
+    padding-bottom: var(--wm-selection-height);
+  }
+
+  .wm-selection-bar {
+    bottom: var(--wm-bottom-tabs-height, calc(64px + env(safe-area-inset-bottom, 0px)));
+    height: var(--wm-selection-height);
+    padding-bottom: var(--spacing-2);
+  }
+}

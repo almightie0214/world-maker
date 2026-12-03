@@ -1,0 +1,55 @@
+{
+  "default_model": "Qwen/Qwen3-8B",
+  "default_gpu": "A100",
+  "adapter_dtype": "bf16",
+  "models": {
+    "Qwen/Qwen2.5-7B-Instruct": {
+      "epochs": 8,
+      "resume_epochs": 4,
+      "rank": 16,
+      "alpha": 16,
+      "lr": 0.0002,
+      "batch": 2,
+      "grad_accum": 4,
+      "max_seq": 512,
+      "response_only": true,
+      "val_ratio": 0.1,
+      "early_stopping_patience": 2,
+      "dpo_epochs": 3,
+      "dpo_lr": 5e-05,
+      "dpo_beta": 0.1
+    },
+    "Qwen/Qwen3-8B": {
+      "epochs": 8,
+      "resume_epochs": 4,
+      "rank": 16,
+      "alpha": 16,
+      "lr": 0.0002,
+      "batch": 2,
+      "grad_accum": 4,
+      "max_seq": 512,
+      "response_only": true,
+      "val_ratio": 0.1,
+      "early_stopping_patience": 2,
+      "dpo_epochs": 3,
+      "dpo_lr": 5e-05,
+      "dpo_beta": 0.1
+    },
+    "Qwen/Qwen3-14B": {
+      "epochs": 8,
+      "resume_epochs": 4,
+      "rank": 16,
+      "alpha": 16,
+      "lr": 0.0002,
+      "batch": 2,
+      "grad_accum": 4,
+      "max_seq": 512,
+      "response_only": true,
+      "val_ratio": 0.1,
+      "early_stopping_patience": 2,
+      "dpo_epochs": 3,
+      "dpo_lr": 5e-05,
+      "dpo_beta": 0.1
+    }
+  }
+}

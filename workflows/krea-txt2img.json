@@ -1,0 +1,34 @@
+{
+  "ui": {"menu": "image", "title": "Krea 2"},
+  "name": "krea-txt2img",
+  "description": "Krea 2 (Raw int8) 텍스트→이미지. LoKr(선택)는 모델에만 적용. 표준 조건: 16 steps, cfg 1.0, euler/simple.",
+  "params": {
+    "prompt":        {"node": "5", "input": "text", "type": "text", "default": ""},
+    "seed":          {"node": "8", "input": "seed", "type": "int", "default": 0, "min": 0, "max": 9007199254740992},
+    "steps":         {"node": "8", "input": "steps", "type": "int", "default": 16, "min": 1, "max": 150},
+    "cfg":           {"node": "8", "input": "cfg", "type": "float", "default": 1.0, "min": 0, "max": 10},
+    "width":         {"node": "7", "input": "width", "type": "int", "default": 1024, "min": 64, "max": 2048},
+    "height":        {"node": "7", "input": "height", "type": "int", "default": 1536, "min": 64, "max": 2048},
+    "batch_size":    {"node": "7", "input": "batch_size", "type": "int", "default": 1, "min": 1, "max": 8},
+    "sampler":       {"node": "8", "input": "sampler_name", "type": "choice", "default": "euler",
+                      "choices": ["euler", "euler_ancestral", "dpmpp_2m", "deis", "uni_pc"]},
+    "scheduler":     {"node": "8", "input": "scheduler", "type": "choice", "default": "simple",
+                      "choices": ["simple", "normal", "beta", "sgm_uniform", "karras"]},
+    "lokr":          {"node": "4", "input": "lora_name", "type": "lora", "optional": true, "repeat": true, "bypass_input": "model"},
+    "lokr_strength": {"node": "4", "input": "strength_model", "type": "float", "default": 1.0, "min": -4, "max": 4}
+  },
+  "graph": {
+    "1":  {"class_type": "UNETLoader", "inputs": {"unet_name": "krea2_raw_int8_convrot.safetensors", "weight_dtype": "default"}},
+    "2":  {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_4b_fp8_scaled.safetensors", "type": "krea2"}},
+    "3":  {"class_type": "VAELoader", "inputs": {"vae_name": "qwen_image_vae.safetensors"}},
+    "4":  {"class_type": "LoraLoaderModelOnly", "inputs": {"model": ["1", 0], "lora_name": "", "strength_model": 1.0}},
+    "5":  {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["2", 0]}},
+    "6":  {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["2", 0]}},
+    "7":  {"class_type": "EmptyLatentImage", "inputs": {"width": 1024, "height": 1536, "batch_size": 1}},
+    "8":  {"class_type": "KSampler", "inputs": {"model": ["4", 0], "seed": 0, "steps": 16, "cfg": 1.0,
+           "sampler_name": "euler", "scheduler": "simple", "positive": ["5", 0], "negative": ["6", 0],
+           "latent_image": ["7", 0], "denoise": 1.0}},
+    "9":  {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+    "10": {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "wm/krea"}}
+  }
+}

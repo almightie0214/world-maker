@@ -1,0 +1,8 @@
+{
+  "width": 512,
+  "height": 512,
+  "steps": 20,
+  "cfg": 7.0,
+  "seed": 0,
+  "prompt": "A peaceful mountain lake at sunrise, pine trees, soft golden light, watercolor illustration"
+}

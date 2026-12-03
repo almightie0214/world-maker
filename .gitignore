@@ -1,0 +1,14 @@
+.env
+*.token
+/outputs/
+*.safetensors
+__pycache__/
+node_modules/
+web/builds/
+web/build.log
+.world-maker/
+*.egg-info/
+.venv/
+.pytest_cache/
+.theora/
+colab/world_maker_runtime*.ipynb

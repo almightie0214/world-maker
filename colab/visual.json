@@ -1,0 +1,117 @@
+{
+  "default_style": "krea2",
+  "screen": {
+    "min_refs": 20,
+    "max_refs": 40,
+    "mix": {"face": 0.4, "medium": 0.35, "full": 0.25},
+    "min_similarity": 0.5,
+    "min_det_score": 0.6,
+    "drift_drop": 0.05
+  },
+  "panels": {
+    "face": {
+      "count": 24,
+      "frame": "close-up portrait of the face, front view, eye level, soft even studio lighting, plain light gray background",
+      "vary": {"expression": ["neutral expression", "slight smile", "serious look", "calm look"]}
+    },
+    "medium": {
+      "count": 20,
+      "frame": "medium shot from the waist up",
+      "vary": {"pose": ["standing relaxed", "arms crossed", "hand on hip", "looking over shoulder", "sitting on a chair"],
+               "background": ["a quiet street", "an indoor room with a window", "a park", "a cafe"],
+               "expression": ["neutral expression", "slight smile"]}
+    },
+    "full": {
+      "count": 16,
+      "frame": "full body shot showing the whole figure from head to feet",
+      "vary": {"pose": ["standing straight", "walking", "leaning on a wall", "turning around"],
+               "background": ["a quiet street", "an indoor room", "a park"]}
+    }
+  },
+  "trainers": {
+    "ai-toolkit": {
+      "ref": "main",
+      "common": {
+        "job": "extension",
+        "config": {
+          "name": "{name}",
+          "process": [{
+            "type": "sd_trainer",
+            "training_folder": "{output}",
+            "device": "cuda:0",
+            "trigger_word": "{trigger}",
+            "save": {"save_every": "{save_every}", "max_step_saves_to_keep": 100},
+            "datasets": [{"folder_path": "{dataset}", "caption_ext": "txt", "caption_dropout_rate": 0.05,
+                          "cache_latents_to_disk": true, "resolution": [512, 768, 1024]}],
+            "train": {"batch_size": 1, "steps": "{steps}", "gradient_checkpointing": true,
+                      "noise_scheduler": "flowmatch", "lr": 0.0001, "dtype": "bf16"},
+            "sample": {"sampler": "flowmatch", "sample_every": "{save_every}", "width": 1024, "height": 1024,
+                       "neg": "", "seed": "{seed}", "walk_seed": true, "prompts": "{samples}"}
+          }]
+        }
+      }
+    }
+  },
+  "profiles": {
+    "krea2": {
+      "model": {"arch": "krea2", "name_or_path": "Comfy-Org/Krea-2",
+                "model_kwargs": {"checkpoint_filename": "diffusion_models/krea2_raw_bf16.safetensors"},
+                "quantize": true, "qtype": "qfloat8", "low_vram": true},
+      "network": {"type": "lokr", "linear": 32, "linear_alpha": 32, "lokr_factor": 8, "lokr_full_rank": true},
+      "train": {"optimizer": "automagic3", "optimizer_params": {"weight_decay": 0.00001}, "timestep_type": "sigmoid",
+                "content_or_style": "balanced", "do_differential_guidance": true, "differential_guidance_scale": 3,
+                "cache_text_embeddings": true},
+      "save": {"dtype": "bf16"},
+      "sample": {"guidance_scale": 4, "sample_steps": 30}
+    },
+    "moss": {
+      "model": {"arch": "moss_image", "name_or_path": "Comfy-Org/MOSS-Image", "quantize": false},
+      "network": {"type": "lora", "linear": 16, "linear_alpha": 16},
+      "train": {"optimizer": "adamw8bit"},
+      "save": {"dtype": "float16"},
+      "sample": {"guidance_scale": 3, "sample_steps": 25}
+    }
+  },
+  "styles": {
+    "krea2": {
+      "workflow": "krea-txt2img",
+      "lora_param": "lokr",
+      "values": {},
+      "gpu": "A100",
+      "trainer": "ai-toolkit",
+      "profile": "krea2",
+      "steps": 3000,
+      "save_every": 250,
+      "seed": 42,
+      "samples": ["{trigger}, {look}, close-up portrait, neutral expression",
+                  "{trigger}, {look}, full body, walking on a street",
+                  "{trigger}, {look}, medium shot, smiling, in a cafe"]
+    },
+    "moss": {
+      "workflow": "moss-txt2img",
+      "lora_param": "lora",
+      "values": {},
+      "gpu": "A100",
+      "trainer": "ai-toolkit",
+      "profile": "moss",
+      "steps": 3000,
+      "save_every": 250,
+      "seed": 42,
+      "samples": ["{trigger}, {look}, close-up portrait, neutral expression",
+                  "{trigger}, {look}, full body, walking on a street",
+                  "{trigger}, {look}, medium shot, smiling, in a cafe"]
+    },
+    "h3": {
+      "workflow": "h3-image-t2i",
+      "lora_param": null,
+      "values": {},
+      "gpu": "A100",
+      "trainer": "ai-toolkit",
+      "profile": null,
+      "steps": 3000,
+      "save_every": 250,
+      "seed": 42,
+      "samples": ["{trigger}, {look}, close-up portrait, neutral expression"]
+    }
+  }
+}

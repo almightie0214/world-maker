@@ -1,0 +1,292 @@
+{
+  "ui": {
+    "menu": "image",
+    "title": "그림 고치기 · MOSS-Image"
+  },
+  "description": "MOSS-Image 지시문 편집 (i2i). SFT 체크포인트와 선택형 Edit-HQ LoRA(armV5, ai-toolkit 포맷)를 사용합니다. TextEncodeMOSSImageEdit, SkipLayerGuidanceDiTSimple(22), 기본 50 steps / CFG 3 / euler / normal. 입력 이미지에 맞춰 megapixels를 조정하세요.",
+  "graph": {
+    "27": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "29",
+          0
+        ]
+      }
+    },
+    "28": {
+      "class_type": "EmptyFlux2LatentImage",
+      "inputs": {
+        "batch_size": 1,
+        "height": [
+          "27",
+          1
+        ],
+        "width": [
+          "27",
+          0
+        ]
+      }
+    },
+    "29": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": {
+        "image": [
+          "8",
+          0
+        ],
+        "megapixels": 1.39,
+        "resolution_steps": 16,
+        "upscale_method": "lanczos"
+      }
+    },
+    "30": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "moss_image_sft_bf16.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "31": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "armV5.safetensors",
+        "model": [
+          "30",
+          0
+        ],
+        "strength_model": 1.0
+      }
+    },
+    "32": {
+      "class_type": "SkipLayerGuidanceDiTSimple",
+      "inputs": {
+        "double_layers": "",
+        "end_percent": 1.0,
+        "model": [
+          "31",
+          0
+        ],
+        "single_layers": "22",
+        "start_percent": 0.0
+      }
+    },
+    "33": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3.5_9b_bf16.safetensors",
+        "device": "default",
+        "type": "moss_image"
+      }
+    },
+    "34": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "flux2-vae_small.safetensors"
+      }
+    },
+    "36": {
+      "class_type": "TextEncodeMOSSImageEdit",
+      "inputs": {
+        "clip": [
+          "33",
+          0
+        ],
+        "edit_format": "ai-toolkit",
+        "image_strength": 1.0,
+        "images.image_0": [
+          "29",
+          0
+        ],
+        "prompt": "worst quality, bad anatomy, watermark, jpeg artifact",
+        "vae": [
+          "34",
+          0
+        ]
+      }
+    },
+    "37": {
+      "class_type": "KSampler",
+      "inputs": {
+        "cfg": 3.0,
+        "denoise": 1.0,
+        "latent_image": [
+          "28",
+          0
+        ],
+        "model": [
+          "32",
+          0
+        ],
+        "negative": [
+          "36",
+          0
+        ],
+        "positive": [
+          "39",
+          0
+        ],
+        "sampler_name": "euler",
+        "scheduler": "normal",
+        "seed": 0,
+        "steps": 50
+      }
+    },
+    "38": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "37",
+          0
+        ],
+        "vae": [
+          "34",
+          0
+        ]
+      }
+    },
+    "39": {
+      "class_type": "TextEncodeMOSSImageEdit",
+      "inputs": {
+        "clip": [
+          "33",
+          0
+        ],
+        "edit_format": "ai-toolkit",
+        "image_strength": 1.0,
+        "images.image_0": [
+          "29",
+          0
+        ],
+        "prompt": "",
+        "vae": [
+          "34",
+          0
+        ]
+      }
+    },
+    "8": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "9": {
+      "class_type": "SaveImage",
+      "inputs": {
+        "filename_prefix": "wm/moss-edit",
+        "images": [
+          "38",
+          0
+        ]
+      }
+    }
+  },
+  "name": "moss-image-edit",
+  "params": {
+    "cfg": {
+      "default": 3.0,
+      "input": "cfg",
+      "max": 10,
+      "min": 0,
+      "node": "37",
+      "type": "float"
+    },
+    "image": {
+      "input": "image",
+      "node": "8",
+      "type": "image"
+    },
+    "lora": {
+      "bypass_input": "model",
+      "default": "armV5.safetensors",
+      "input": "lora_name",
+      "node": "31",
+      "optional": true,
+      "type": "lora"
+    },
+    "lora_strength": {
+      "default": 1.0,
+      "input": "strength_model",
+      "max": 4,
+      "min": -4,
+      "node": "31",
+      "type": "float"
+    },
+    "megapixels": {
+      "default": 1.39,
+      "input": "megapixels",
+      "max": 8.0,
+      "min": 0.1,
+      "node": "29",
+      "type": "float"
+    },
+    "model": {
+      "default": "moss_image_sft_bf16.safetensors",
+      "input": "unet_name",
+      "node": "30",
+      "type": "text"
+    },
+    "negative": {
+      "default": "worst quality, bad anatomy, watermark, jpeg artifact",
+      "input": "prompt",
+      "node": "36",
+      "type": "text"
+    },
+    "prompt": {
+      "default": "",
+      "input": "prompt",
+      "node": "39",
+      "type": "text"
+    },
+    "sampler": {
+      "choices": [
+        "euler",
+        "er_sde",
+        "euler_ancestral",
+        "dpmpp_2m",
+        "deis",
+        "uni_pc"
+      ],
+      "default": "euler",
+      "input": "sampler_name",
+      "node": "37",
+      "type": "choice"
+    },
+    "scheduler": {
+      "choices": [
+        "normal",
+        "simple",
+        "beta",
+        "sgm_uniform",
+        "karras"
+      ],
+      "default": "normal",
+      "input": "scheduler",
+      "node": "37",
+      "type": "choice"
+    },
+    "seed": {
+      "default": 0,
+      "input": "seed",
+      "max": 9007199254740992,
+      "min": 0,
+      "node": "37",
+      "type": "int"
+    },
+    "steps": {
+      "default": 50,
+      "input": "steps",
+      "max": 150,
+      "min": 1,
+      "node": "37",
+      "type": "int"
+    },
+    "text_encoder": {
+      "default": "qwen3.5_9b_bf16.safetensors",
+      "input": "clip_name",
+      "node": "33",
+      "type": "text"
+    }
+  }
+}

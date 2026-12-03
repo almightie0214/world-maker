@@ -1,0 +1,155 @@
+{
+  "krea": {
+    "files": [
+      {
+        "dest": "diffusion_models/krea2_raw_int8_convrot.safetensors",
+        "label": "Krea 2 Raw · int8",
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/diffusion_models/krea2_raw_int8_convrot.safetensors",
+        "drive": "krea2_raw_int8_convrot.safetensors"
+      },
+      {
+        "dest": "text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors",
+        "drive": "qwen3vl_4b_fp8_scaled.safetensors"
+      },
+      {
+        "dest": "vae/qwen_image_vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Krea-2/resolve/main/vae/qwen_image_vae.safetensors",
+        "drive": "qwen_image_vae.safetensors"
+      }
+    ]
+  },
+  "h3-image": {
+    "files": [
+      {
+        "dest": "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors",
+        "label": "MiniMax H3-Image pruned · int8",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors"
+      },
+      {
+        "dest": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      },
+      {
+        "dest": "vae/minimax_h3_image_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3-Image/resolve/main/vae/minimax_h3_image_vae_fp16.safetensors"
+      }
+    ]
+  },
+  "h3-video": {
+    "files": [
+      {
+        "dest": "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "label": "MiniMax H3 FL2VA pruned · int8",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+      },
+      {
+        "dest": "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
+      },
+      {
+        "dest": "vae/minimax_h3_video_vae_fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors"
+      },
+      {
+        "dest": "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors"
+      },
+      {
+        "dest": "loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
+      },
+      {
+        "dest": "diffusion_models/Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors",
+        "label": "MiniMax H3 Singularity ref2va v1.3 · int8",
+        "url": "https://huggingface.co/WarmBloodAban/Minimax-h3_Singularity/resolve/main/Minimax-h3_Singularity_ref2va_Pruned_v1.3_int8.safetensors"
+      },
+      {
+        "dest": "loras/h3-realism-people-t2v-i2v-r2v.safetensors",
+        "label": "H3 Realism People",
+        "url": "https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA/resolve/main/h3-realism-people-t2v-i2v-r2v.safetensors"
+      }
+    ]
+  },
+  "wan-video": {
+    "files": [
+      {
+        "dest": "diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+        "label": "Wan 2.2 I2V A14B high · fp8",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
+      },
+      {
+        "dest": "diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+        "label": "Wan 2.2 I2V A14B low · fp8",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+      },
+      {
+        "dest": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+      },
+      {
+        "dest": "vae/wan_2.1_vae.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors"
+      },
+      {
+        "dest": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors"
+      },
+      {
+        "dest": "loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors"
+      },
+      {
+        "dest": "loras/SVI_v2_PRO_Wan2.2-I2V-A14B_HIGH_lora_rank_128_fp16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/Stable-Video-Infinity/v2.0/SVI_v2_PRO_Wan2.2-I2V-A14B_HIGH_lora_rank_128_fp16.safetensors"
+      },
+      {
+        "dest": "loras/SVI_v2_PRO_Wan2.2-I2V-A14B_LOW_lora_rank_128_fp16.safetensors",
+        "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/Stable-Video-Infinity/v2.0/SVI_v2_PRO_Wan2.2-I2V-A14B_LOW_lora_rank_128_fp16.safetensors"
+      }
+    ]
+  },
+  "moss": {
+    "files": [
+      {
+        "dest": "diffusion_models/moss_image_sft_bf16.safetensors",
+        "label": "MOSS-Image SFT · bf16",
+        "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_bf16.safetensors",
+        "drive": "moss_image_sft_bf16.safetensors"
+      },
+      {
+        "dest": "text_encoders/qwen3.5_9b_bf16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_bf16.safetensors",
+        "drive": "qwen3.5_9b_bf16.safetensors"
+      },
+      {
+        "dest": "vae/flux2-vae_small.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae_small.safetensors",
+        "drive": "flux2-vae_small.safetensors"
+      },
+      {
+        "dest": "diffusion_models/moss_image_sft_int8_convrot.safetensors",
+        "label": "MOSS-Image SFT · int8",
+        "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/diffusion_models/moss_image_sft_int8_convrot.safetensors",
+        "drive": "moss_image_sft_int8_convrot.safetensors"
+      },
+      {
+        "dest": "text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/text_encoders/qwen3.5_9b_w4a8_gptq.safetensors",
+        "drive": "qwen3.5_9b_w4a8_gptq.safetensors"
+      }
+    ]
+  },
+  "smoke": {
+    "files": [
+      {
+        "dest": "checkpoints/v1-5-pruned-emaonly-fp16.safetensors",
+        "url": "https://huggingface.co/Comfy-Org/stable-diffusion-v1-5-archive/resolve/main/v1-5-pruned-emaonly-fp16.safetensors"
+      }
+    ]
+  },
+  "qwen-llm": {
+    "files": [],
+    "llm": "hf.co/Qwen/Qwen3-8B-GGUF:Qwen3-8B-Q4_K_M.gguf"
+  }
+}

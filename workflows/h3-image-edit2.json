@@ -1,0 +1,176 @@
+{
+ "ui": {
+  "menu": "image",
+  "title": "그림 고치기 · H3-Image (참조 2장)"
+ },
+ "description": "MiniMax H3-Image 참조 2장 편집. image_1 = <Picture 1>, image_2 = <Picture 2>. h3-image-edit 그래프에 두 번째 LoadImage(노드 11 → 노드 5 images.image_2)를 더한 변형. 6스텝/CFG 1 고정, 증류 모델.",
+ "graph": {
+  "1": {
+   "class_type": "UNETLoader",
+   "inputs": {
+    "unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors",
+    "weight_dtype": "default"
+   }
+  },
+  "2": {
+   "class_type": "CLIPLoader",
+   "inputs": {
+    "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "device": "default",
+    "type": "minimax"
+   }
+  },
+  "3": {
+   "class_type": "VAELoader",
+   "inputs": {
+    "vae_name": "minimax_h3_image_vae_fp16.safetensors"
+   }
+  },
+  "5": {
+   "class_type": "MiniMaxH3ImageConditioning",
+   "inputs": {
+    "clip": [
+     "2",
+     0
+    ],
+    "height": 1536,
+    "prompt": "",
+    "vae": [
+     "3",
+     0
+    ],
+    "width": 864,
+    "images.image_1": [
+     "10",
+     0
+    ],
+    "images.image_2": [
+     "11",
+     0
+    ]
+   }
+  },
+  "6": {
+   "class_type": "ConditioningZeroOut",
+   "inputs": {
+    "conditioning": [
+     "5",
+     0
+    ]
+   }
+  },
+  "7": {
+   "class_type": "KSampler",
+   "inputs": {
+    "cfg": 1.0,
+    "denoise": 1.0,
+    "latent_image": [
+     "5",
+     1
+    ],
+    "model": [
+     "1",
+     0
+    ],
+    "negative": [
+     "6",
+     0
+    ],
+    "positive": [
+     "5",
+     0
+    ],
+    "sampler_name": "euler",
+    "scheduler": "simple",
+    "seed": 20261170,
+    "steps": 6
+   }
+  },
+  "8": {
+   "class_type": "VAEDecode",
+   "inputs": {
+    "samples": [
+     "7",
+     0
+    ],
+    "vae": [
+     "3",
+     0
+    ]
+   }
+  },
+  "9": {
+   "class_type": "SaveImage",
+   "inputs": {
+    "filename_prefix": "wm/h3-edit",
+    "images": [
+     "8",
+     0
+    ]
+   }
+  },
+  "10": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": ""
+   }
+  },
+  "11": {
+   "class_type": "LoadImage",
+   "inputs": {
+    "image": ""
+   }
+  }
+ },
+ "name": "h3-image-edit2",
+ "params": {
+  "image": {
+   "input": "image",
+   "node": "10",
+   "type": "image"
+  },
+  "image_2": {
+   "input": "image",
+   "node": "11",
+   "type": "image"
+  },
+  "prompt": {
+   "default": "",
+   "input": "prompt",
+   "node": "5",
+   "type": "text"
+  },
+  "seed": {
+   "default": 0,
+   "input": "seed",
+   "max": 281474976710655,
+   "min": 0,
+   "node": "7",
+   "type": "int"
+  },
+  "steps": {
+   "default": 6,
+   "input": "steps",
+   "max": 30,
+   "min": 1,
+   "node": "7",
+   "type": "int"
+  },
+  "width": {
+   "default": 864,
+   "input": "width",
+   "max": 6272,
+   "min": 512,
+   "node": "5",
+   "type": "int"
+  },
+  "height": {
+   "default": 1536,
+   "input": "height",
+   "max": 6272,
+   "min": 512,
+   "node": "5",
+   "type": "int"
+  }
+ }
+}

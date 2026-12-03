@@ -1,0 +1,16 @@
+{
+  "scenes": [
+    {
+      "id": "mountain-sunrise",
+      "name_ko": "산과 호수의 아침",
+      "prompt": "A peaceful mountain lake at sunrise, pine trees, soft golden light, watercolor illustration",
+      "status": "example"
+    },
+    {
+      "id": "library-interior",
+      "name_ko": "햇살 드는 도서관",
+      "prompt": "A quiet public library with wooden bookshelves, indoor plants and sunlight through tall windows, architectural illustration",
+      "status": "example"
+    }
+  ]
+}

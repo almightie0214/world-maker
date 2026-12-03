@@ -1,0 +1,30 @@
+{
+  "ui": {"menu": "hidden", "title": "스모크 시험 · SD 1.5"},
+  "name": "smoke-txt2img",
+  "gpu": "L4",
+  "description": "스모크 테스트용 SD 1.5 텍스트→이미지. 기본 512×512, 20 steps, cfg 7.0.",
+  "params": {
+    "prompt":     {"node": "2", "input": "text", "type": "text", "default": ""},
+    "seed":       {"node": "5", "input": "seed", "type": "int", "default": 0, "min": 0, "max": 9007199254740992},
+    "steps":      {"node": "5", "input": "steps", "type": "int", "default": 20, "min": 1, "max": 150},
+    "cfg":        {"node": "5", "input": "cfg", "type": "float", "default": 7.0, "min": 0, "max": 30},
+    "width":      {"node": "4", "input": "width", "type": "int", "default": 512, "min": 64, "max": 2048},
+    "height":     {"node": "4", "input": "height", "type": "int", "default": 512, "min": 64, "max": 2048},
+    "batch_size": {"node": "4", "input": "batch_size", "type": "int", "default": 1, "min": 1, "max": 8},
+    "sampler":    {"node": "5", "input": "sampler_name", "type": "choice", "default": "euler",
+                   "choices": ["euler", "euler_ancestral", "dpmpp_2m", "deis", "uni_pc"]},
+    "scheduler":  {"node": "5", "input": "scheduler", "type": "choice", "default": "normal",
+                   "choices": ["normal", "simple", "beta", "sgm_uniform", "karras"]}
+  },
+  "graph": {
+    "1": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "v1-5-pruned-emaonly-fp16.safetensors"}},
+    "2": {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["1", 1]}},
+    "3": {"class_type": "CLIPTextEncode", "inputs": {"text": "", "clip": ["1", 1]}},
+    "4": {"class_type": "EmptyLatentImage", "inputs": {"width": 512, "height": 512, "batch_size": 1}},
+    "5": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "seed": 0, "steps": 20, "cfg": 7.0,
+          "sampler_name": "euler", "scheduler": "normal", "positive": ["2", 0], "negative": ["3", 0],
+          "latent_image": ["4", 0], "denoise": 1.0}},
+    "6": {"class_type": "VAEDecode", "inputs": {"samples": ["5", 0], "vae": ["1", 2]}},
+    "7": {"class_type": "SaveImage", "inputs": {"images": ["6", 0], "filename_prefix": "wm/smoke"}}
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "smoke-examples-v1",
+  "workflow": "smoke-txt2img",
+  "checkpoint": "v1-5-pruned-emaonly-fp16.safetensors",
+  "values": {
+    "width": 512,
+    "height": 512,
+    "steps": 20,
+    "cfg": 7.0,
+    "seed": 0
+  }
+}

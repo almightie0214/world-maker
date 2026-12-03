@@ -1,0 +1,48 @@
+:root {
+  --wm-bottom-tabs-height: calc(64px + env(safe-area-inset-bottom, 0px));
+}
+
+.wm-header {
+  /* 고정 높이 AppShell에서도 상태·대기 목록이 본문을 밀어내지 않는다. */
+  box-sizing: border-box;
+  max-height: 50dvh;
+  overflow-y: auto;
+}
+
+.wm-page-mobile {
+  padding-bottom: var(--wm-bottom-tabs-height);
+}
+
+.wm-bottom-tabs {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  display: flex;
+  align-items: stretch;
+  height: var(--wm-bottom-tabs-height);
+  padding: var(--spacing-2);
+  padding-bottom: calc(var(--spacing-2) + env(safe-area-inset-bottom, 0px));
+  background: var(--color-background-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.wm-bottom-tabs > .wm-bottom-tab {
+  flex: 1 1 0px;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  min-width: 44px;
+  min-height: 44px;
+  height: auto;
+  padding-inline: var(--spacing-1);
+}
+
+.wm-bottom-tab-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+.wm-more-menus > .wm-more-menu-button {
+  min-height: 44px;
+}

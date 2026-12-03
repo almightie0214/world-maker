@@ -1,0 +1,377 @@
+{
+  "ui": {"menu": "video", "prompt": "motion-audio", "title": "그림 한 장 → 영상 · H3"},
+  "description": "MiniMax H3 FL2VA 이미지→비디오 (네이티브 오디오 포함). 공식 ComfyUI 템플릿의 API 그래프 기반. 프롬프트는 서술형 장문 + Audio: 절이 표준. 터보 LoRA 사용 시 steps=8, 미사용 시 steps=20 (res_multistep/simple). 길이 규칙 17n+5는 그래프 안 수식이 자동 보정. 로컬 상한 768p — megapixels 0.8 ≈ 1024x768(4:3). model 로 디퓨전 체크포인트를 바꾼다(빌드에 든 파일 이름). LoRA 슬롯: turbo → mystic → aio → realism, 비우면 건너뜀.",
+  "graph": {
+    "1": {
+      "class_type": "SaveVideo",
+      "inputs": {
+        "codec": "auto",
+        "filename_prefix": "wm/h3-i2v",
+        "format": "auto",
+        "video": [
+          "21",
+          0
+        ]
+      }
+    },
+    "10": {
+      "class_type": "CLIPLoader",
+      "inputs": {
+        "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "device": "default",
+        "type": "minimax"
+      }
+    },
+    "11": {
+      "class_type": "MiniMaxH3ImageToVideo",
+      "inputs": {
+        "clip": [
+          "10",
+          0
+        ],
+        "first_frame": [
+          "2",
+          0
+        ],
+        "height": [
+          "4",
+          1
+        ],
+        "length": [
+          "12",
+          1
+        ],
+        "prompt": "",
+        "vae": [
+          "5",
+          0
+        ],
+        "width": [
+          "4",
+          0
+        ]
+      }
+    },
+    "12": {
+      "class_type": "ComfyMathExpression",
+      "inputs": {
+        "expression": "max(5, round(a * 24)) + (5 - (max(5, round(a * 24)) % 17)) % 17",
+        "values.a": [
+          "13",
+          0
+        ]
+      }
+    },
+    "13": {
+      "class_type": "PrimitiveFloat",
+      "inputs": {
+        "value": 5.0
+      }
+    },
+    "14": {
+      "class_type": "RandomNoise",
+      "inputs": {
+        "noise_seed": 0
+      }
+    },
+    "15": {
+      "class_type": "KSamplerSelect",
+      "inputs": {
+        "sampler_name": "res_multistep"
+      }
+    },
+    "16": {
+      "class_type": "BasicScheduler",
+      "inputs": {
+        "denoise": 1.0,
+        "model": [
+          "23",
+          0
+        ],
+        "scheduler": "simple",
+        "steps": 20
+      }
+    },
+    "17": {
+      "class_type": "BasicGuider",
+      "inputs": {
+        "conditioning": [
+          "11",
+          0
+        ],
+        "model": [
+          "23",
+          0
+        ]
+      }
+    },
+    "18": {
+      "class_type": "SamplerCustomAdvanced",
+      "inputs": {
+        "guider": [
+          "17",
+          0
+        ],
+        "latent_image": [
+          "11",
+          1
+        ],
+        "noise": [
+          "14",
+          0
+        ],
+        "sampler": [
+          "15",
+          0
+        ],
+        "sigmas": [
+          "16",
+          0
+        ]
+      }
+    },
+    "19": {
+      "class_type": "VAEDecode",
+      "inputs": {
+        "samples": [
+          "18",
+          0
+        ],
+        "vae": [
+          "5",
+          0
+        ]
+      }
+    },
+    "2": {
+      "class_type": "LoadImage",
+      "inputs": {
+        "image": ""
+      }
+    },
+    "20": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "18",
+          0
+        ],
+        "vae": [
+          "6",
+          0
+        ]
+      }
+    },
+    "21": {
+      "class_type": "CreateVideo",
+      "inputs": {
+        "audio": [
+          "20",
+          0
+        ],
+        "bit_depth": 8,
+        "fps": 24.0,
+        "images": [
+          "19",
+          0
+        ]
+      }
+    },
+    "22": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "",
+        "model": [
+          "9",
+          0
+        ],
+        "strength_model": 0.3
+      }
+    },
+    "23": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "",
+        "model": [
+          "22",
+          0
+        ],
+        "strength_model": 0.7
+      }
+    },
+    "3": {
+      "class_type": "ImageScaleToTotalPixels",
+      "inputs": {
+        "image": [
+          "2",
+          0
+        ],
+        "megapixels": 0.8,
+        "resolution_steps": 32,
+        "upscale_method": "nearest-exact"
+      }
+    },
+    "4": {
+      "class_type": "GetImageSize",
+      "inputs": {
+        "image": [
+          "3",
+          0
+        ]
+      }
+    },
+    "5": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "minimax_h3_video_vae_fp16.safetensors"
+      }
+    },
+    "6": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "minimax_h3_audio_vae_fp32.safetensors"
+      }
+    },
+    "7": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "8": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "",
+        "model": [
+          "7",
+          0
+        ],
+        "strength_model": 1.0
+      }
+    },
+    "9": {
+      "class_type": "LoraLoaderModelOnly",
+      "inputs": {
+        "lora_name": "",
+        "model": [
+          "8",
+          0
+        ],
+        "strength_model": 0.5
+      }
+    }
+  },
+  "name": "h3-i2v",
+  "params": {
+    "aio": {
+      "bypass_input": "model",
+      "input": "lora_name",
+      "node": "22",
+      "optional": true,
+      "type": "text"
+    },
+    "aio_strength": {
+      "default": 0.3,
+      "input": "strength_model",
+      "max": 4,
+      "min": -4,
+      "node": "22",
+      "type": "float"
+    },
+    "duration": {
+      "default": 5.0,
+      "input": "value",
+      "max": 15,
+      "min": 4,
+      "node": "13",
+      "type": "float"
+    },
+    "image": {
+      "input": "image",
+      "node": "2",
+      "type": "image"
+    },
+    "megapixels": {
+      "default": 0.8,
+      "input": "megapixels",
+      "max": 1.5,
+      "min": 0.2,
+      "node": "3",
+      "type": "float"
+    },
+    "model": {
+      "default": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "input": "unet_name",
+      "node": "7",
+      "type": "text"
+    },
+    "mystic": {
+      "bypass_input": "model",
+      "input": "lora_name",
+      "node": "9",
+      "optional": true,
+      "type": "lora"
+    },
+    "mystic_strength": {
+      "default": 0.5,
+      "input": "strength_model",
+      "max": 4,
+      "min": -4,
+      "node": "9",
+      "type": "float"
+    },
+    "prompt": {
+      "default": "",
+      "input": "prompt",
+      "node": "11",
+      "type": "text"
+    },
+    "realism": {
+      "bypass_input": "model",
+      "input": "lora_name",
+      "node": "23",
+      "optional": true,
+      "type": "text"
+    },
+    "realism_strength": {
+      "default": 0.7,
+      "input": "strength_model",
+      "max": 4,
+      "min": -4,
+      "node": "23",
+      "type": "float"
+    },
+    "seed": {
+      "default": 0,
+      "input": "noise_seed",
+      "max": 9007199254740992,
+      "min": 0,
+      "node": "14",
+      "type": "int"
+    },
+    "steps": {
+      "default": 20,
+      "input": "steps",
+      "max": 100,
+      "min": 1,
+      "node": "16",
+      "type": "int"
+    },
+    "turbo": {
+      "bypass_input": "model",
+      "input": "lora_name",
+      "node": "8",
+      "optional": true,
+      "type": "text"
+    },
+    "turbo_strength": {
+      "default": 1.0,
+      "input": "strength_model",
+      "max": 4,
+      "min": -4,
+      "node": "8",
+      "type": "float"
+    }
+  }
+}

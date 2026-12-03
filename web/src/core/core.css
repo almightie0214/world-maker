@@ -1,0 +1,17 @@
+.wm-core-header { min-width: 0; width: 100%; }
+.wm-top-line { min-width: 0; width: 100%; padding: 10px 14px; box-sizing: border-box; }
+.wm-brand { flex: none; width: 190px; }
+.wm-status-chips { flex: 1; min-width: 0; overflow-x: auto; }
+.wm-status-chip { flex: none; white-space: nowrap; border-radius: 999px; }
+.wm-status-chip.wm-chip-warning { color: var(--color-text-warning); background: var(--color-warning-muted); }
+.wm-status-chip.wm-chip-error { color: var(--color-text-error); background: var(--color-error-muted); }
+.wm-top-actions { flex: none; margin-inline-start: auto; }
+.wm-cu, .wm-role { white-space: nowrap; }
+.wm-work-drawer { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .wm-top-line { padding: 6px; gap: 4px; }
+  .wm-brand { width: auto; }
+  .wm-role { font-size: 11px; }
+}
+body.hide-media img, body.hide-media video { filter: blur(28px); }
+body.hide-media .wm-gate-detail, body.hide-media textarea { filter: blur(6px); }
