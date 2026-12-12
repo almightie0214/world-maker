@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Theme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 import { createApi, EventHub, useResource, type Api } from '../../../../core';
@@ -834,4 +834,98 @@ it.each(['kiln.judge', 'kiln.export'])('%s 이벤트는 현재 팩 상세와 목
   act(() => hub.emit({ type: 'job', id: 'other-action' })); await settle();
   expect(reads('/packs/aaa')).toBe(detail + 1); expect(reads('/packs')).toBe(list + 2);
   expect(reads('/jobs?limit=1000')).toBe(history);
+});
+
+describe('학습 결과 받기·대화 테스트', () => {
+  const exported = (): Run => ({ ...makeRun(true, true), exports: ['model-q4_k_m.gguf', 'model-q8_0.gguf'] });
+  let chats: { quant: string; messages: { role: string; content: string }[]; system?: string }[];
+  let chatStatus: number;
+  beforeEach(() => {
+    chats = []; chatStatus = 200;
+    const original = fetcher.getMockImplementation()!;
+    fetcher.mockImplementation(async (path, init) => {
+      if (path === '/character-chat') return json({ url: 'http://127.0.0.1:11434', ok: true, version: '0.33.3' });
+      if (path === '/packs/aaa/runs/run-a/chat' && init?.method === 'POST') {
+        const body = JSON.parse(init.body as string); chats.push(body);
+        if (chatStatus !== 200) return json({ detail: 'Ollama 대화 실패' }, chatStatus);
+        return json({ model: 'wm-aaa-run-a-q4_k_m', quant: body.quant, created: chats.length === 1, reply: `답: ${body.messages.at(-1).content}` });
+      }
+      if (path === '/packs/aaa/runs/run-a/adapter') return new Response('adapter');
+      if (path.startsWith('/packs/aaa/runs/run-a/exports/')) return new Response('gguf');
+      return original(path, init);
+    });
+  });
+
+  it('검증된 런에서 어댑터·GGUF·Modelfile을 인증 요청으로 받는다', async () => {
+    packs.aaa.runs = [exported(), { ...makeRun(false, true), run: 'invalid', exports: ['model-q4_k_m.gguf'] }];
+    const createUrl = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => 'blob:x');
+    const names: string[] = [];
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) { names.push(this.download); });
+    page(); await choose();
+    const table = within(screen.getByRole('region', { name: '학습 런 목록' }));
+    expect(table.getAllByRole('button', { name: '어댑터 받기' })).toHaveLength(1);
+    expect(table.queryByRole('region', { name: 'invalid 받기' })).not.toBeInTheDocument();
+    await userEvent.click(table.getByRole('button', { name: '어댑터 받기' }));
+    await userEvent.click(table.getByRole('button', { name: 'GGUF 받기 (q8_0)' }));
+    await userEvent.click(table.getByRole('button', { name: 'Modelfile 받기 (q4_k_m)' }));
+    await waitFor(() => expect(names).toEqual(['aaa-run-a-adapter.tar', 'model-q8_0.gguf', 'Modelfile.q4_k_m']));
+    expect(fetcher.mock.calls.map(([path]) => path).filter(path => path.startsWith('/packs/aaa/runs/run-a/'))).toEqual([
+      '/packs/aaa/runs/run-a/adapter', '/packs/aaa/runs/run-a/exports/model-q8_0.gguf', '/packs/aaa/runs/run-a/exports/Modelfile.q4_k_m']);
+    const headers = new Headers(fetcher.mock.calls.find(([path]) => path === '/packs/aaa/runs/run-a/adapter')![1]!.headers);
+    expect(headers.get('Authorization')).toBe('Bearer token');
+    expect(createUrl).toHaveBeenCalledTimes(3);
+    click.mockRestore(); createUrl.mockRestore();
+  });
+
+  it('GGUF가 없는 런은 대화 테스트를 열 수 없다', async () => {
+    packs.aaa.runs = [makeRun(true, true)];
+    page(); await choose();
+    const table = within(screen.getByRole('region', { name: '학습 런 목록' }));
+    expect(table.getByRole('button', { name: '어댑터 받기' })).toBeVisible();
+    expect(table.queryByRole('button', { name: '대화 테스트' })).not.toBeInTheDocument();
+  });
+
+  it('대화 테스트: 고른 GGUF로 이어지는 대화를 보내고 실패하면 입력을 돌려준다', async () => {
+    packs.aaa.runs = [exported()];
+    page(); await choose();
+    await userEvent.click(screen.getByRole('button', { name: '대화 테스트' }));
+    const panel = within(await screen.findByRole('region', { name: '캐릭터 대화 테스트' }));
+    expect(await panel.findByText('Ollama 0.33.3 연결됨 (http://127.0.0.1:11434)')).toBeVisible();
+    await userEvent.type(panel.getByRole('textbox', { name: '메시지' }), '안녕');
+    await userEvent.click(panel.getByRole('button', { name: '보내기' }));
+    expect(await panel.findByText('답: 안녕')).toBeVisible();
+    expect(panel.getByText('Ollama에 wm-aaa-run-a-q4_k_m 모델을 등록했습니다.')).toBeVisible();
+    await userEvent.type(panel.getByRole('textbox', { name: '시스템 프롬프트 (선택)' }), '너는 하늘');
+    await userEvent.type(panel.getByRole('textbox', { name: '메시지' }), '뭐해');
+    await userEvent.click(panel.getByRole('button', { name: '보내기' }));
+    expect(await panel.findByText('답: 뭐해')).toBeVisible();
+    expect(chats).toEqual([
+      { quant: 'q4_k_m', messages: [{ role: 'user', content: '안녕' }] },
+      { quant: 'q4_k_m', system: '너는 하늘', messages: [{ role: 'user', content: '안녕' }, { role: 'assistant', content: '답: 안녕' }, { role: 'user', content: '뭐해' }] },
+    ]);
+    chatStatus = 502;
+    await userEvent.type(panel.getByRole('textbox', { name: '메시지' }), '실패');
+    await userEvent.click(panel.getByRole('button', { name: '보내기' }));
+    expect(await panel.findByText('Ollama 대화 실패')).toBeVisible();
+    expect(panel.getByRole('textbox', { name: '메시지' })).toHaveValue('실패');
+    expect(panel.queryByText('실패', { selector: 'span,p' })).toBeNull();
+    await userEvent.click(panel.getByRole('button', { name: '대화 지우기' }));
+    expect(panel.queryByText('답: 안녕')).not.toBeInTheDocument();
+    await userEvent.click(panel.getByRole('button', { name: '닫기' }));
+    expect(screen.queryByRole('region', { name: '캐릭터 대화 테스트' })).not.toBeInTheDocument();
+  });
+
+  it('대화 테스트: Ollama에 닿지 않으면 안내하고 보내기를 막는다', async () => {
+    packs.aaa.runs = [exported()];
+    const original = fetcher.getMockImplementation()!;
+    fetcher.mockImplementation(async (path, init) => path === '/character-chat'
+      ? json({ url: 'http://127.0.0.1:11434', ok: false, error: 'Ollama에 닿지 않습니다: refused' }) : original(path, init));
+    page(); await choose();
+    await userEvent.click(screen.getByRole('button', { name: '대화 테스트' }));
+    const panel = within(await screen.findByRole('region', { name: '캐릭터 대화 테스트' }));
+    expect(await panel.findByText(/ollama serve를 켜거나 WORLD_MAKER_OLLAMA_URL/)).toBeVisible();
+    await userEvent.type(panel.getByRole('textbox', { name: '메시지' }), '안녕');
+    expect(panel.getByRole('button', { name: '보내기' })).toHaveAttribute('aria-disabled', 'true');
+    expect(chats).toEqual([]);
+  });
 });

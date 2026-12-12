@@ -40,6 +40,7 @@ description: 월드 메이커 위키의 진입점 — 캐릭터 공장·굽기·
 - [[pipeline-run-job]] — 접수 조건, 자식 작업 대기·취소·재진입, 캐릭터 구간 단계 표와 횟수 규칙, 굽기 구간 표, 멈춤 기록
 - [[pipeline-status-and-tab]] — `GET /pipeline`의 줄 모양·계산 경계와 캐릭터 화면이 줄을 읽는 방식(화면 쪽은 [[characters-menu-ui]])
 - [[kiln-resume-rounds]] — 불합격 런의 어댑터에서 이어 학습하는 회차 굽기
+- [[kiln-character-chat]] — 학습 런의 어댑터·GGUF·Modelfile 받기와 서버 쪽 Ollama로 하는 캐릭터 대화 테스트
 
 ## 굽기(kiln)
 
