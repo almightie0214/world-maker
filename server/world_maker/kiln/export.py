@@ -17,19 +17,27 @@ def _uses_qwen3_non_thinking(model_id: str | None) -> bool:
     return bool(model_id and re.search(r"qwen3(?:\.\d+)?(?=$|[^0-9])", model_id.lower()))
 
 
+STOP_TOKENS = ("<|im_start|>", "<|im_end|>")
+
+
+def chat_template(model_id: str | None = None) -> str:
+    """Modelfile과 Ollama /api/create가 같이 쓰는 ChatML 템플릿."""
+    non_thinking = "<think>\n\n</think>\n\n" if _uses_qwen3_non_thinking(model_id) else ""
+    return ("{{- range .Messages }}\n"
+            "<|im_start|>{{ .Role }}\n"
+            "{{ .Content }}<|im_end|>\n"
+            "{{- end }}\n"
+            f"<|im_start|>assistant\n{non_thinking}")
+
+
 def render_modelfile(gguf_filename: str, *, model_id: str | None = None,
                      temperature: float = 0.7, num_ctx: int = 4096) -> str:
     """정본 시스템 프롬프트 없이도 바로 추론할 수 있는 ChatML 기반 Ollama Modelfile을 생성한다."""
-    non_thinking = "<think>\n\n</think>\n\n" if _uses_qwen3_non_thinking(model_id) else ""
+    stops = "".join(f'PARAMETER stop "{token}"\n' for token in STOP_TOKENS)
     return (
         f"FROM ./{gguf_filename}\n\n"
-        'TEMPLATE """{{- range .Messages }}\n'
-        "<|im_start|>{{ .Role }}\n"
-        "{{ .Content }}<|im_end|>\n"
-        "{{- end }}\n"
-        f'<|im_start|>assistant\n{non_thinking}"""\n\n'
-        'PARAMETER stop "<|im_start|>"\n'
-        'PARAMETER stop "<|im_end|>"\n'
+        f'TEMPLATE """{chat_template(model_id)}"""\n\n'
+        f"{stops}"
         f"PARAMETER temperature {temperature}\n"
         f"PARAMETER num_ctx {num_ctx}\n"
     )

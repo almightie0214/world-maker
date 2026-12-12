@@ -15,6 +15,7 @@ Data Pack & S5 Audit
   → Catastrophic Forgetting: 8-probe regression guard
   → 2-stage Blind LLM-as-a-Judge
   → GGUF / Ollama export
+  → In-app download & character test chat (Ollama)
 ```
 
 - **데이터 품질**: 정본·평가 항목·학습 데이터를 팩으로 관리하고 S5 감사를 통과한 버전을 학습에 사용합니다.
@@ -23,6 +24,7 @@ Data Pack & S5 Audit
 - **회귀 방지**: 일반 능력 8개 probe로 학습 전후를 비교해 catastrophic forgetting을 감지합니다.
 - **블라인드 평가**: 결정론적 A/B 위치 교환 후 사실성·페르소나·경계 준수·자연스러움의 4축 rubric과 승패를 집계합니다.
 - **배포**: GGUF shard를 `llama-gguf-split`으로 자동 병합하고, Qwen3 non-thinking 템플릿을 담은 Ollama Modelfile을 생성합니다.
+- **받기·대화 테스트**: 학습 런 표에서 어댑터·GGUF·Modelfile을 바로 받고, 내보낸 GGUF를 서버 쪽 Ollama(`WORLD_MAKER_OLLAMA_URL`, 기본 `http://127.0.0.1:11434`)에 올려 캐릭터와 대화해 볼 수 있습니다.
 
 모델·GPU·학습 기본값의 정본은 [`colab/kiln.json`](colab/kiln.json)입니다.
 `Qwen/Qwen2.5-7B-Instruct`, `Qwen/Qwen3-8B`, `Qwen/Qwen3-14B`를 지원하며 기본 GPU는 A100입니다.

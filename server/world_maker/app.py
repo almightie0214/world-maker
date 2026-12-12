@@ -461,6 +461,16 @@ def create_app(world: World, *, start_worker: bool = True, web_build: WebBuild |
         path = world.packs.run_export_file(pack, run, name)
         return FileResponse(path, media_type="application/octet-stream", filename=path.name)
 
+    @app.get("/character-chat")
+    def character_chat_status(_: str = Depends(actor)):
+        from .kiln import chat
+        return chat.status()
+
+    @app.post("/packs/{pack}/runs/{run}/chat")
+    def pack_run_chat(pack: str, run: str, body: object = Body(default=None), _: str = Depends(actor)):
+        from .kiln import chat
+        return chat.chat(world, pack, run, body)
+
     @app.get("/packs/{pack}/files/{path:path}")
     def pack_file(pack: str, path: str, _: str = Depends(actor)):
         data, sha = world.packs.read(pack, path)

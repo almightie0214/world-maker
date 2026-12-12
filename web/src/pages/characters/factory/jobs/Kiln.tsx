@@ -16,6 +16,8 @@ import { VStack } from '@astryxdesign/core/VStack';
 import { Empty, Failure, Loading } from '../../../../ui/status';
 import { useCore, useResource } from '../../../../core';
 import type { Pack } from '../factoryState';
+import { CharacterChat, exportedQuants } from './CharacterChat';
+import { downloadFile } from './download';
 
 export interface Run {
   run: string; job: string; at: string; model: string; gpu: string; pack_version: string; dataset_version: string;
@@ -125,6 +127,8 @@ export function Kiln({ id, pack: loaded, submit }: { id: string; pack: JobPack |
 function PackResults({ pack, submit, quantFormats, transports, profileReady }: { pack: JobPack | null; submit: Submit; quantFormats: string[]; transports: string[]; profileReady: boolean }) {
   const { api, events } = useCore();
   const [selected, setSelected] = useState<Run>();
+  const [chatRun, setChatRun] = useState<string>();
+  const chatting = pack?.runs?.find(run => run.run === chatRun && exportedQuants(run.exports).length);
   const job = selected?.job, runId = selected?.run, packId = pack?.id;
   const [chosenJudge, setJudge] = useState('');
   const [chosenQuant, setQuant] = useState('');
@@ -171,6 +175,7 @@ function PackResults({ pack, submit, quantFormats, transports, profileReady }: {
               <Button label="리포트 보기" size="sm" onClick={() => { if (runId === run.run) void report.refresh(); else setSelected(run); }} />
               {run.verified === true && <RunActions pack={pack.id} run={run.run} submit={submit} judge={models.error ? '' : judge} quant={profileReady ? quant : ''} transport={profileReady ? exportTransport : ''} />}
               {run.exports?.map(name => <Badge key={name} label={name} />)}
+              {run.verified === true && <RunDownloads pack={pack.id} run={run} onChat={() => setChatRun(run.run)} />}
             </VStack></TableCell>
           </TableRow>)}</TableBody></Table>
         </VStack>
@@ -179,6 +184,8 @@ function PackResults({ pack, submit, quantFormats, transports, profileReady }: {
         {report.error ? <Failure message={report.error.message} /> : report.data && report.data.run === runId ? <Markdown density="compact">{report.data.text}</Markdown> : <Loading label={`${job} 리포트 읽는 중…`} />}
       </VStack></section>}
     </VStack></Card>
+    {pack && chatting && <CharacterChat key={`${pack.id}:${chatting.run}`} pack={pack.id} run={chatting.run} exports={chatting.exports ?? []}
+      onClose={() => setChatRun(undefined)} />}
     {!!pack?.runs?.length && <Benchmark pack={pack.id} />}
   </>;
 }
@@ -204,6 +211,34 @@ function RunActions({ pack, run, submit, judge, quant, transport }: { pack: stri
     {status && <Text role="status">{status}</Text>}
     {error && <Failure message={error} compact />}
   </VStack>;
+}
+
+function RunDownloads({ pack, run, onChat }: { pack: string; run: Run; onChat: () => void }) {
+  const { api } = useCore();
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  const base = `/packs/${encodeURIComponent(pack)}/runs/${encodeURIComponent(run.run)}`;
+  const save = async (path: string, filename: string) => {
+    if (busy) return;
+    setBusy(filename); setError(undefined);
+    try { await downloadFile(api, path, filename); }
+    catch (reason) { setError(`받기 실패: ${reason instanceof Error ? reason.message : String(reason)}`); }
+    finally { setBusy(undefined); }
+  };
+  const quants = exportedQuants(run.exports);
+  return <section aria-label={`${run.run} 받기`}><VStack gap={2}>
+    <Button label="어댑터 받기" size="sm" isDisabled={!!busy} onClick={() => void save(`${base}/adapter`, `${pack}-${run.run}-adapter.tar`)} />
+    {quants.map(quant => <HStack key={quant} gap={1} wrap="wrap">
+      <Button label={`GGUF 받기 (${quant})`} size="sm" isDisabled={!!busy}
+        // Modelfile의 FROM ./model-<quant>.gguf와 같은 이름으로 저장해야 ollama create -f가 바로 된다.
+        onClick={() => void save(`${base}/exports/model-${quant}.gguf`, `model-${quant}.gguf`)} />
+      <Button label={`Modelfile 받기 (${quant})`} size="sm" isDisabled={!!busy}
+        onClick={() => void save(`${base}/exports/Modelfile.${quant}`, `Modelfile.${quant}`)} />
+    </HStack>)}
+    {!!quants.length && <Button label="대화 테스트" size="sm" variant="primary" onClick={onChat} />}
+    {busy && <Text role="status">{`${busy} 받는 중…`}</Text>}
+    {error && <Failure message={error} compact />}
+  </VStack></section>;
 }
 
 function Benchmark({ pack }: { pack: string }) {
