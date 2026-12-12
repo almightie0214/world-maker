@@ -23,6 +23,11 @@ WORLDS = "_worlds.json"  # 같은 읽기·쓰기 규칙을 쓰지만 생성·감
 WORLD_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
 CAST_ROLES = ("home", "cameo")  # 소속은 팩마다 한 세계, 까메오는 여러 세계에 둘 수 있다.
 SELECTION = re.compile(r"identity/[a-z0-9][a-z0-9_-]*/selection\.json")
+
+
+def identity_styles(view: dict) -> list[str]:
+    """정체성 LoRA가 지금 쓸 수 있는(선택이 있고 재실행 필요가 아닌) 작풍들 — 장면 생성이 고를 수 있는 것."""
+    return sorted(p.split("/")[1] for p in view["files"] if SELECTION.fullmatch(p) and p not in view["stale"])
 RUN_ID = re.compile(r"job_[0-9]{14}_[0-9a-f]{6}")
 DATASET_VERSION = re.compile(r"[0-9a-f]{12}")
 BUILD_FILES = {"train.jsonl", "manifest.json", "dpo.jsonl"}
@@ -616,6 +621,6 @@ class Packs:
     def all(self) -> list[dict]:
         with self.lock:
             keys = ("id", "name", "token", "version", "stages", "stale")
-            return [{k: view[k] for k in keys}
+            return [{**{k: view[k] for k in keys}, "identity_styles": identity_styles(view)}
                     for pack in self.ids()
                     for view in (self._view(self._load(pack)),)]

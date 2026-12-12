@@ -163,7 +163,8 @@ def validate_stills(world, params, role):
     character = anchor = None
     runs = []
     for i, frame in enumerate(frames):
-        p, character = character_params(world, {**base, "values": {**(params.get("values") or {}), "prompt": frame}})
+        p, record = character_params(world, {**base, "values": {**(params.get("values") or {}), "prompt": frame}})
+        character = record.get("character")
         if not p.get("workflow"):
             raise JobError("character가 없으면 workflow를 주세요.")
         t = gen._template(world, p)

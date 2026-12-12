@@ -2,7 +2,7 @@ import { readResource, type Api, type ResourceEvent, type EventHub } from '../..
 import { sha256 } from './sha256';
 
 export interface World { id: string; name: string; genre: string; lore: string; cast: Record<string, 'home' | 'cameo'> }
-interface Pack { id: string; name: string; token: string }
+export interface Pack { id: string; name: string; token: string; identity_styles?: string[] }
 interface Form { id: string | null; name: string; genre: string; lore: string; cast: World['cast'] }
 interface Pending { id: string; mode: 'semi' | 'auto'; target: number }
 interface State {

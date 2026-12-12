@@ -87,7 +87,7 @@ def process_alive(pid):
     try:
         if stat.exists() and stat.read_text().split(") ", 1)[1].startswith("Z"):
             return False
-    except FileNotFoundError:
+    except (FileNotFoundError, ProcessLookupError):  # 읽는 사이에 회수되면 read가 ESRCH를 낸다
         return False
     return True
 

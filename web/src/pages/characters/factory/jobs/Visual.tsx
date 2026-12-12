@@ -18,6 +18,7 @@ import { Empty, Failure, Loading } from '../../../../ui/status';
 import { sourceUrl, type Pack } from '../factoryState';
 import { sha256 } from '../sha256';
 import type { OpenEditor } from '../PackEditor';
+import { startScene } from '../../../media/generate/genForm';
 
 interface Profile { default_style: string; styles: Record<string, { workflow: string; trainer: string; train_blocked: string | null }> }
 export interface Ref { job: string; name: string; sha256: string; role: string; panel: string; caption: string; similarity?: number }
@@ -128,6 +129,10 @@ export function Visual({ pack, submit, openEditor }: { pack: Pack; submit: Submi
       {selection.error && <Failure message={`선택 읽기 실패: ${selection.error.message}`} />}
       {selection.data ? <>
         <Text role="status">{`쓰는 LoKr ${selection.data.lokr} · ${selection.data.step}스텝 · ${selection.data.by === 'pick' ? '직접 고름' : '자동 선택'}`}</Text>
+        {selState === '확정' && <HStack gap={2} align="center" wrap="wrap">
+          <Button label="이 캐릭터로 그림 만들기" variant="secondary" onClick={() => startScene({ characters: [pack.id], style })} />
+          <Text size="sm" color="secondary">그림 화면에서 이 LoKr와 트리거가 채워진 채로 장면을 씁니다.</Text>
+        </HStack>}
         <section aria-label="체크포인트">
           <Table><TableHeader><TableRow>{['스텝', '대표 얼굴 유사도', '', ''].map((label, i) => <TableHeaderCell key={i} scope="col">{label}</TableHeaderCell>)}</TableRow></TableHeader>
             <TableBody>{selection.data.checkpoints.map(c => <TableRow key={c.step}>

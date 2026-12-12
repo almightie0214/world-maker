@@ -34,6 +34,11 @@ export interface CopyJob {
   } | null;
 }
 export interface CopyOutput { arm?: number | null; value?: unknown }
+/** 작풍 → 그 작풍의 그림 워크플로와 정체성 LoKr 자리 (GET /visual/profile). */
+export type Styles = Record<string, { workflow: string; lora_param: string | null }>;
+/** 세계·캐릭터에서 넘어온 장면: 고른 캐릭터의 정체성 LoKr·트리거는 접수 때 서버가 채운다. */
+export interface Scene { world: string; characters: string[]; style: string; open: boolean }
+const emptyScene = (): Scene => ({ world: '', characters: [], style: '', open: false });
 interface FormState {
   catalog?: Catalog; workflow: string; values: Record<string, string>; images: Record<string, ImageValue>;
   sessionId: string; ab: boolean; axis: string; arms: string; stepsTouched: boolean; presetId?: string;
@@ -44,10 +49,14 @@ interface FormState {
   /** 구조로 쓰기 칸과, 그 칸으로 마지막에 써 넣은 프롬프트(같으면 칸과 연결된 상태). */
   promptFields: Record<string, string>; promptCompiled: string;
   pendingCopy?: { job: CopyJob; out?: CopyOutput };
+  scene: Scene; styles?: Styles;
+  /** startScene이 고른 작풍의 워크플로로 옮겨 가야 한다 (카탈로그·작풍 프로필이 다 오면). */
+  sceneSwitch: boolean;
 }
 const empty = (): FormState => ({ workflow: '', values: {}, images: {}, sessionId: '', ab: false,
   axis: '', arms: '', stepsTouched: false, references: [], busy: false, errors: {}, notice: '', promptFields: {}, promptCompiled: '',
-  promptModel: '', promptApplied: false, promptError: '', promptEpoch: 0, promptRevision: 0, referenceRevision: 0 });
+  promptModel: '', promptApplied: false, promptError: '', promptEpoch: 0, promptRevision: 0, referenceRevision: 0,
+  scene: emptyScene(), sceneSwitch: false });
 let state = empty();
 const listeners = new Set<() => void>();
 export const WEIGHT_FILE = /\.(safetensors|gguf|ckpt|pt|sft)$/i;
@@ -129,7 +138,10 @@ export const genForm = {
     const pending = state.pendingCopy;
     if (!catalog.workflows.some(w => w.name === state.workflow)) genForm.selectWorkflow(catalog.workflows[0]?.name ?? '');
     if (pending) { genForm.set({ pendingCopy: undefined }); applyCopy(pending.job, pending.out); }
+    switchToScene();
   },
+  setStyles(styles: Styles) { genForm.set({ styles }); switchToScene(); },
+  setScene(patch: Partial<Scene>) { genForm.set({ scene: { ...state.scene, ...patch }, errors: {} }); },
   selectWorkflow(name: string) {
     genForm.set({ promptEpoch: state.promptEpoch + 1, promptJob: undefined, promptApplied: false, promptUndo: undefined, presetId: undefined });
     const found = state.catalog?.workflows.find(w => w.name === name);
@@ -185,6 +197,30 @@ export const genForm = {
     genForm.set({ promptCompiled: compiled, values: { ...state.values, prompt: compiled }, errors: {} });
   },
 };
+/** 지금 워크플로에서 장면이 쓰는 작풍과 LoKr 자리. 캐릭터를 쓸 수 없는 워크플로면 undefined. */
+export function sceneStyle(s: { scene: Scene; styles?: Styles }, w: Workflow | undefined) {
+  if (!w || !s.styles) return undefined;
+  const fits = ([, st]: [string, Styles[string]]) => st.workflow === w.name && !!st.lora_param && !!w.params[st.lora_param];
+  const entries = Object.entries(s.styles);
+  const found = entries.find(e => e[0] === s.scene.style && fits(e)) ?? entries.find(fits);
+  return found && { style: found[0], slot: found[1].lora_param! };
+}
+/** 캐릭터들이 차례로 맡는 LoKr 칸 이름 (lokr, lokr_2 …). */
+export const sceneSlots = (slot: string, count: number) => Array.from({ length: count }, (_, i) => i ? `${slot}_${i + 1}` : slot);
+function switchToScene() {
+  const { scene, styles, catalog } = state;
+  if (!state.sceneSwitch || !styles || !catalog) return;
+  genForm.set({ sceneSwitch: false });
+  const target = styles[scene.style]?.workflow;
+  if (target && target !== state.workflow && catalog.workflows.some(w => w.name === target)) genForm.selectWorkflow(target);
+}
+/** 세계·캐릭터 화면에서 장면 만들기로: 그림 화면으로 가서 캐릭터·세계를 채우고, 작풍의 워크플로를 고른다. */
+export function startScene(scene: { world?: string; characters: string[]; style?: string }) {
+  genForm.set({ scene: { world: scene.world ?? '', characters: [...scene.characters], style: scene.style ?? '', open: true },
+    sceneSwitch: true, errors: {}, notice: '' });
+  switchToScene();
+  window.location.hash = '#/media/media';
+}
 export function useGenForm() { return useSyncExternalStore(genForm.subscribe, genForm.getSnapshot); }
 
 // 폼을 아직 열지 않은 휴대폰 결과 화면에서도 복제를 요청할 수 있다.

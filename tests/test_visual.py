@@ -409,3 +409,52 @@ def test_mcp_generate_with_character(api, colab, pack):
     assert not result["isError"], result
     jobs = json.loads(result["content"][0]["text"])["jobs"]
     assert [api.world.jobs.get(j)["conditions"]["values"]["lokr"] for j in jobs] == ["ch_haneul-krea2-s500.safetensors"] * 2
+
+
+def second_character(api, pack):
+    """두 번째 캐릭터: 학습을 다시 돌리지 않고 첫 캐릭터의 선택 기록을 손으로 옮기고 LoKr 파일만 따로 설치한다."""
+    from test_packs import CONCEPT, sha
+    r = api("POST", "/packs", json={"concept": {**CONCEPT, "name": "바다"}, "token": "ch_bada"})
+    assert r.status_code == 201, r.text
+    other = r.json()["id"]
+    chosen = json.loads(api("GET", f"/packs/{pack}/files/identity/krea2/selection.json").content)
+    lokr = "ch_bada-krea2-s500.safetensors"
+    (api.world.config.loras_dir / lokr).write_bytes(b"bada-weights")
+    data = json.dumps({**chosen, "lokr": lokr}).encode()
+    url = f"/packs/{other}/files/identity/krea2/selection.json"
+    r = api("PUT", url, content=data, headers={"X-Sha256": sha(data), "X-Base-Sha256": ""})
+    assert r.status_code == 200, r.text
+    return other, lokr
+
+
+def test_scene_with_world_and_several_characters_stacks_identity_lokrs(api, colab, pack):
+    trained(api, colab, pack)
+    other, lokr = second_character(api, pack)
+    listing = {p["id"]: p["identity_styles"] for p in api("GET", "/packs").json()}
+    assert listing == {pack: ["krea2"], other: ["krea2"]}
+    world = {"id": "w_port", "name": "항구", "genre": "판타지", "lore": "비가 그치지 않는다.",
+             "cast": {pack: "home", other: "cameo"}}
+    from test_packs import write as write_file
+    write_file(api, "_worlds.json", json.dumps({"worlds": [world]}).encode(), registry=True)
+    job = submit(api, "gen.image", characters=[pack, other], world="w_port",
+                 values={"prompt": "ch_bada waving on a pier", "seed": 1})
+    c = job["conditions"]
+    assert c["workflow"] == "krea-txt2img" and c["world"] == {"id": "w_port", "name": "항구"}
+    assert c["values"]["lokr"] == "ch_haneul-krea2-s500.safetensors" and c["values"]["lokr_2"] == lokr
+    assert c["values"]["prompt"] == "ch_haneul, ch_bada waving on a pier"  # 이미 쓴 트리거는 다시 넣지 않는다
+    assert [x["pack"] for x in c["characters"]] == [pack, other] and "character" not in c
+    assert set(c["files"]) == {"ch_haneul-krea2-s500.safetensors", lokr}
+    api.run_all()
+    done = api.world.jobs.get(job["id"])
+    assert done["state"] == "succeeded", done["error"]
+    # 캐릭터 없이도 세계만 기록할 수 있다
+    plain = submit(api, "gen.image", workflow="krea-txt2img", world="w_port", values={"prompt": "empty harbor"})
+    assert plain["conditions"]["world"] == {"id": "w_port", "name": "항구"} and "characters" not in plain["conditions"]
+    for params, message in (({"characters": [pack, pack]}, "겹치지 않는"),
+                            ({"characters": []}, "겹치지 않는"),
+                            ({"characters": [pack], "character": pack}, "하나만"),
+                            ({"characters": [pack, other], "values": {"lokr_2": "other.safetensors"}}, "lokr_2는"),
+                            ({"characters": [pack], "world": "w_none"}, "세계 없음"),
+                            ({"characters": [pack, other], "workflow": "moss-txt2img"}, "LoKr 자리")):
+        r = api("POST", "/jobs", json={"kind": "gen.image", "params": {"values": {"prompt": "x"}, **params}})
+        assert r.status_code == 400 and message in r.json()["detail"], (params, r.text)

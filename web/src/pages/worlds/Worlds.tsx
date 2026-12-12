@@ -13,7 +13,10 @@ import { useCore } from '../../core';
 import { useMobile } from '../../shell/Shell';
 import { DangerConfirm } from '../../ui/danger/DangerConfirm';
 import { Empty, Failure, Loading } from '../../ui/status';
-import { worldsModel, type World } from './model';
+import { worldsModel, type Pack, type World } from './model';
+import { startScene } from '../media/generate/genForm';
+import { MAX_CAST } from '../media/generate/ScenePanel';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { PageHeader } from '../../ui/PageHeader';
 
 const roles = [{ value: 'none', label: '안 나옴' }, { value: 'home', label: '소속' }, { value: 'cameo', label: '까메오' }];
@@ -92,6 +95,7 @@ export default function Worlds() {
                   </HStack>;
                 })}
               </VStack>
+              {selected && <SceneStart key={selected.id} world={selected} packs={packs} />}
             </VStack>
             <HStack as="footer" aria-label="세계 저장" gap={3} justify="between" align="center" padding={4}
               style={{ position: 'sticky', bottom: mobile ? 'var(--wm-bottom-tabs-height)' : 0, zIndex: 1,
@@ -114,4 +118,36 @@ export default function Worlds() {
       actionLabel="삭제" onOpenChange={open => { if (!open) setDeleting(null); }}
       onConfirm={() => model.remove(deleting!.id)} />
   </>;
+}
+
+/** 저장된 출연진에서 캐릭터를 골라 그림 화면으로 넘긴다. 정체성 LoKr·트리거는 그림 접수 때 서버가 채운다. */
+function SceneStart({ world, packs }: { world: World; packs: Pack[] }) {
+  const [chosen, setChosen] = useState<string[]>([]);
+  const cast = packs.filter(pack => pack.id in world.cast)
+    .sort((a, b) => Number(world.cast[a.id] !== 'home') - Number(world.cast[b.id] !== 'home'));
+  const trained = cast.filter(pack => pack.identity_styles?.length);
+  const picked = trained.filter(pack => chosen.includes(pack.id));
+  // 함께 그릴 캐릭터는 같은 작풍의 정체성 LoRA가 있어야 한다 (한 모델에 LoKr를 겹친다).
+  const common = picked.reduce<string[] | null>((acc, pack) => acc ? acc.filter(s => pack.identity_styles!.includes(s))
+    : [...pack.identity_styles!], null);
+  const style = common?.[0];
+  const blocked = picked.length > 0 && !style;
+  return <VStack as="section" aria-label="장면 만들기" gap={2}>
+    <Heading level={3}>장면 만들기</Heading>
+    <Text color="secondary">저장된 출연진에서 캐릭터를 골라 그림 화면으로 갑니다. 각자의 정체성 LoRA와 트리거는 접수할 때 들어갑니다.</Text>
+    {trained.map(pack => <HStack key={pack.id} gap={2} align="center" wrap="wrap">
+      <CheckboxInput label={`${pack.name} · ${pack.token}`} value={chosen.includes(pack.id)}
+        isDisabled={!chosen.includes(pack.id) && chosen.length >= MAX_CAST}
+        onChange={on => setChosen(on ? [...chosen, pack.id] : chosen.filter(id => id !== pack.id))} />
+      <Text type="supporting" color="secondary">{`${world.cast[pack.id] === 'home' ? '소속' : '까메오'} · 작풍 ${pack.identity_styles!.join(', ')}`}</Text>
+    </HStack>)}
+    {cast.length > trained.length && <Text type="supporting" color="secondary">
+      {`정체성 LoRA가 없는 출연자: ${cast.filter(pack => !pack.identity_styles?.length).map(pack => pack.name).join(', ')} — 캐릭터 › 그림 탭에서 학습하면 고를 수 있습니다.`}</Text>}
+    {blocked && <Text role="status">고른 캐릭터들에게 공통 작풍의 정체성 LoRA가 없어 한 장면에 함께 그릴 수 없습니다.</Text>}
+    <HStack gap={2} wrap="wrap">
+      <Button type="button" variant="secondary" isDisabled={blocked}
+        label={picked.length ? `${picked.length}명으로 그림 만들기` : '이 세계로 그림 만들기'}
+        onClick={() => startScene({ world: world.id, characters: picked.map(pack => pack.id), style })} />
+    </HStack>
+  </VStack>;
 }

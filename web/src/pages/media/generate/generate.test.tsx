@@ -9,7 +9,7 @@ import { OutputsProvider } from '../../../outputs';
 import type { Session } from '../../sessions/types';
 import { mockMatchMedia } from '../../../test/matchMedia';
 import Generate from '../Generate';
-import { fillFormFrom, genForm, type Catalog, type Workflow } from './genForm';
+import { fillFormFrom, genForm, startScene, type Catalog, type Workflow } from './genForm';
 
 const workflows: Workflow[] = [
   { name: 'txt2img', description: '그림 만들기', params: {
@@ -570,4 +570,53 @@ it('LoRA 칸 추가: 누를 때마다 다음 번호 칸과 세기가 생기고, 
   expect(jobBody().params.values).not.toHaveProperty('lokr_2');  // 빈 칸은 보내지 않는다 — 서버는 lokr_3까지 노드를 만들고 2번은 뺀다
   pickWorkflow('i2v'); pickWorkflow('txt2img');
   expect(screen.queryByRole('combobox', { name: 'LoKr 2' })).not.toBeInTheDocument();
+});
+
+it('등장: 세계에서 넘어온 캐릭터는 LoKr 칸을 잠그고, 접수 때 characters·style·world로 보낸다', async () => {
+  const original = fetcher.getMockImplementation()!;
+  fetcher.mockImplementation((path, options) => {
+    if (path === '/visual/profile') return Promise.resolve(json({ default_style: 'krea2', styles: {
+      krea2: { workflow: 'txt2img', lora_param: 'lokr' }, moss: { workflow: 'moss', lora_param: 'lora' } } }));
+    if (path === '/packs') return Promise.resolve(json([
+      { id: 'haneul', name: '하늘', token: 'ch_haneul', identity_styles: ['krea2'] },
+      { id: 'bada', name: '바다', token: 'ch_bada', identity_styles: ['krea2'] },
+      { id: 'sol', name: '솔', token: 'ch_sol', identity_styles: [] }]));
+    if (path === '/pack-registry/_worlds.json') return Promise.resolve(json({ worlds: [
+      { id: 'w_port', name: '항구', genre: '판타지', lore: '비가 그치지 않는다.', cast: { haneul: 'home', sol: 'cameo' } }] }));
+    return original(path, options);
+  });
+  startScene({ world: 'w_port', characters: ['haneul'], style: 'krea2' });
+  await ready();
+  const scene = within(await screen.findByRole('group', { name: '등장' }));
+  expect(await scene.findByRole('checkbox', { name: '하늘 · ch_haneul' })).toBeChecked();
+  expect(scene.queryByRole('checkbox', { name: '바다 · ch_bada' })).not.toBeInTheDocument();
+  expect(scene.getByText(/정체성 LoRA\(krea2\)가 없는 출연자: 솔/)).toBeVisible();
+  expect(screen.getByRole('textbox', { name: 'LoKr' })).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.change(screen.getByRole('textbox', { name: '프롬프트' }), { target: { value: 'walking on a pier' } });
+  fireEvent.click(submit());
+  await waitFor(() => expect(posts('/jobs')).toHaveLength(1));
+  const first = jobBody();
+  expect(first).toMatchObject({ kind: 'gen.image', params: { workflow: 'txt2img', characters: ['haneul'], style: 'krea2', world: 'w_port' } });
+  expect(first.params.values).not.toHaveProperty('lokr');
+  expect(first.params.values.prompt).toBe('walking on a pier');
+  // 세계 없이는 모든 캐릭터에서 고른다. 둘이면 LoKr 칸 둘을 쓴다.
+  await choose('세계', '세계 없이 (모든 캐릭터)');
+  fireEvent.click(await scene.findByRole('checkbox', { name: '바다 · ch_bada' }));
+  expect(scene.getByText(/트리거 ch_haneul, ch_bada가 .* lokr, lokr_2 칸/)).toBeVisible();
+  fireEvent.click(submit());
+  await waitFor(() => expect(posts('/jobs')).toHaveLength(2));
+  expect(jobBody().params.characters).toEqual(['haneul', 'bada']);
+  expect(jobBody().params).not.toHaveProperty('world');
+  fireEvent.click(scene.getByRole('button', { name: '세계·캐릭터 빼기' }));
+  expect(screen.getByRole('button', { name: '세계·캐릭터 넣기' })).toBeVisible();
+  expect(screen.getByRole('combobox', { name: 'LoKr' })).toBeEnabled();
+  fireEvent.click(submit());
+  await waitFor(() => expect(posts('/jobs')).toHaveLength(3));
+  expect(jobBody().params).not.toHaveProperty('characters');
+});
+
+it('등장: 열기 전에는 세계·캐릭터를 읽지 않는다', async () => {
+  await ready();
+  expect(screen.getByRole('button', { name: '세계·캐릭터 넣기' })).toBeVisible();
+  expect(fetcher.mock.calls.some(([path]) => path === '/packs' || path === '/visual/profile')).toBe(false);
 });
