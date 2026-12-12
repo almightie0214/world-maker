@@ -416,7 +416,8 @@ it('새 팩 접수 중 재진입은 전송 잠금과 실패 작성값을 같은 
   await act(async () => release());
   expect(screen.getByRole('textbox', { name: tokenLabel })).toHaveValue('ch_wait');
   expect(screen.getByRole('textbox', { name: tokenLabel })).toHaveAttribute('aria-invalid', 'true');
-  expect(screen.getAllByText('새 팩 접수 실패')).toHaveLength(2);
+  // 두 칸의 상태 문구만 센다. 디자인 시스템의 공용 알림 영역(aria-live)은 타이머로 같은 문구를 읽어 줄 수 있다.
+  expect(screen.getAllByText('새 팩 접수 실패').filter(element => !element.closest('[aria-live]'))).toHaveLength(2);
   expect(screen.getByRole('textbox', { name: conceptLabel })).not.toHaveAttribute('aria-disabled', 'true');
 });
 
