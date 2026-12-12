@@ -7,15 +7,22 @@ name = "world-maker"
 version = "0.1.0"
 description = "로컬 PC에서 Colab GPU 위의 ComfyUI를 작업(job) 단위로 제어하는 제어판"
 requires-python = ">=3.10"
+# Ranges: floor = oldest combination the full test suite was verified on (2026-12),
+# ceiling = next major (or next 0.x minor for pre-1.0 packages whose minors break APIs).
 dependencies = [
-  "fastapi>=0.110",
-  "uvicorn>=0.29",
-  "httpx>=0.27",
-  "python-multipart>=0.0.9",
+  "fastapi>=0.150,<1",
+  "starlette>=1.7,<2",
+  "uvicorn>=0.33,<1",
+  "httpx>=0.28,<1",
+  "python-multipart>=0.0.18,<0.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = [
+  "pytest>=8,<10",
+  # Starlette >=1.6 deprecates running TestClient on plain httpx; httpx2 is its replacement.
+  "httpx2>=2,<3",
+]
 
 [project.scripts]
 world-maker = "world_maker.cli:main"
@@ -25,3 +32,8 @@ where = ["server"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Our own code must not emit deprecation warnings; third-party ones stay visible as warnings.
+filterwarnings = [
+  "error::DeprecationWarning:world_maker",
+  "error::PendingDeprecationWarning:world_maker",
+]
