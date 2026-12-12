@@ -1,4 +1,4 @@
-import { useCallback, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useRef, useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { useTheme } from '@astryxdesign/core/theme';
 import { Banner } from '@astryxdesign/core/Banner';
@@ -19,7 +19,6 @@ import { useResource } from './resources';
 import { useMinuteClock } from './clock';
 import { useThemePreference } from './theme';
 import { useSessionStatus } from './sessionStatus';
-import { SessionPanel } from './SessionPanel';
 import { useMobile } from '../shell/useMobile';
 import { DangerConfirm } from '../ui/danger/DangerConfirm';
 import { useGenWork } from '../jobs/useGenWork';
@@ -28,6 +27,9 @@ import { JobLog } from '../jobs/JobLog';
 import { OPEN, jobStepLabel, type Job } from '../jobs/types';
 import { startGpus } from '../pages/sessions/types';
 import { disconnected } from '../outputs';
+
+// The session panel only renders inside the opened popover; load it on first open.
+const SessionPanel = lazy(() => import('./SessionPanel').then(module => ({ default: module.SessionPanel })));
 
 interface GateJob {
   id: string; kind: string; created_by: string; created_at: string;
@@ -103,7 +105,7 @@ export function CoreHeader() {
       <Text weight="bold" className="wm-brand" aria-label="world-maker">{mobile ? 'W' : 'world-maker'}</Text>
       <HStack gap={2} align="center" className="wm-status-chips" aria-label="상태 칩">
         <Popover label="GPU 세션" width={mobile ? 'calc(100vw - 32px)' : 400} isOpen={sessionOpen} onOpenChange={setSessionOpen}
-          content={sessionOpen && <SessionPanel status={status} />}>
+          content={sessionOpen && <Suspense fallback={null}><SessionPanel status={status} /></Suspense>}>
           <Button label={sessionLabel} size="sm" className={`wm-status-chip${warning ? ' wm-chip-warning' : ''}`}
             tooltip={warning ? '운영 규칙: 45분부터 상태 보고' : undefined}>
             <HStack gap={2} align="center">

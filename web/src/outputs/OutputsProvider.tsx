@@ -1,14 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { HStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { readResource, useCore, type ResourceEvent } from '../core';
 import { DangerConfirm, UndoToast } from '../ui/danger';
-import { Compare } from './Compare';
 import { usePreviewPath } from './media';
-import { OutputViewer } from './OutputViewer';
 import { IMAGE, canEditOutputs, loadCompare, outputItem, outputKey, removeViewerItems, type OutputItem, type OutputJob, type OutputRef } from './model';
 import './outputs.css';
+
+// Viewer and comparison overlays open on demand, so they load on first use instead of with the app shell.
+const Compare = lazy(() => import('./Compare').then(module => ({ default: module.Compare })));
+const OutputViewer = lazy(() => import('./OutputViewer').then(module => ({ default: module.OutputViewer })));
 
 type Viewer = { items: OutputItem[]; index: number };
 type Pending = { items: OutputRef[]; resolve: (success: boolean) => void };
@@ -200,6 +202,7 @@ export function OutputsProvider({ children }: { children: ReactNode }) {
       <Button label="보기" onClick={() => { void openCompare(); }} />
       <Button label="비우기" variant="ghost" onClick={clearCompare} />
     </HStack>}
+    <Suspense fallback={null}>
     {comparison && <Compare items={comparison} onClose={() => { ++compareRead.current; setComparison(undefined); }}
       onRemove={item => {
         ++revision.current; ++compareRead.current;
@@ -210,6 +213,7 @@ export function OutputsProvider({ children }: { children: ReactNode }) {
     {viewer && <OutputViewer viewer={viewer} onClose={() => setViewer(undefined)}
       onStep={delta => setViewer(previous => previous && ({ ...previous, index: (previous.index + delta + previous.items.length) % previous.items.length }))}
       blocked={!!pending} />}
+    </Suspense>
     <DangerConfirm isOpen={!!pending} title="휴지통으로 옮길까요?"
       description={`${pending?.items.length ?? 0}개를 휴지통으로 옮깁니다. 옮긴 뒤 되돌릴 수 있습니다.`}
       actionLabel="휴지통으로" onOpenChange={open => { if (!open) cancel(); }} onConfirm={confirm} />
