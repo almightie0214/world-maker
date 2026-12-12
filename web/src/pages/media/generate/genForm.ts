@@ -284,7 +284,7 @@ export function presetValues(w: Workflow, values: Record<string, string>) {
     .filter(([name, p]) => name !== 'prompt' && p.type !== 'image')
     .map(([name, p]) => {
       try { return [name, castValue(p, values[name] ?? '')]; }
-      catch (error) { throw new Error(`${name}: ${(error as Error).message}`); }
+      catch (error) { throw new Error(`${name}: ${(error as Error).message}`, { cause: error }); }
     }));
 }
 

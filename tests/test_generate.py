@@ -9,20 +9,19 @@ import sys
 import threading
 import time
 from collections import Counter
-from queue import Empty
 from pathlib import Path
+from queue import Empty
 from types import SimpleNamespace
 
 import pytest
-
+from test_factory import CANON, COVERAGE, EVALS, ITEMS
+from test_packs import CONCEPT, PORT, complete_sources, create, detail, payload, sha, write
 from world_maker.config import Config
 from world_maker.core import Cancelled, JobError
 from world_maker.events import Hub
 from world_maker.genbackend import CommandBackend
-from world_maker.worker import JobContext
 from world_maker.kinds.generate import rows
-from test_factory import CANON, COVERAGE, EVALS, ITEMS
-from test_packs import CONCEPT, PORT, complete_sources, create, detail, payload, sha, write
+from world_maker.worker import JobContext
 
 
 class BackendContext(JobContext):
@@ -1151,6 +1150,7 @@ def form_presets_path(api):
 
 def test_form_presets_create_sorted_and_restart(api, colab):
     from datetime import datetime
+
     from conftest import Api, make_world
 
     path = form_presets_path(api)

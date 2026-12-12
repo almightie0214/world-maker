@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "로컬 PC에서 Colab GPU 위의 ComfyUI를 작업(job) 단위로 제어하는 제어판"
 requires-python = ">=3.10"
 # Ranges: floor = oldest combination the full test suite was verified on (2026-12),
-# ceiling = next major (or next 0.x minor for pre-1.0 packages whose minors break APIs).
+# ceiling = next major release.
 dependencies = [
   "fastapi>=0.150,<1",
   "starlette>=1.7,<2",
@@ -22,6 +22,8 @@ dev = [
   "pytest>=8,<10",
   # Starlette >=1.6 deprecates running TestClient on plain httpx; httpx2 is its replacement.
   "httpx2>=2,<3",
+  # Pinned to a minor: new ruff minors add rules and would fail CI without a code change.
+  "ruff>=0.17,<0.18",
 ]
 
 [project.scripts]
@@ -37,3 +39,21 @@ filterwarnings = [
   "error::DeprecationWarning:world_maker",
   "error::PendingDeprecationWarning:world_maker",
 ]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = ["web", "spec", "workflows", "presets", "prompts"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I", "B", "UP"]
+ignore = [
+  "E501",  # long Korean messages and URLs; formatting is not enforced yet
+  "B008",  # FastAPI dependency defaults (Depends/File) are calls by design
+  "B904",  # HTTPException re-raised from except blocks; the chained cause adds nothing for clients
+  "B905",  # zip() over lists built side by side; strict= would only add noise
+]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest fixtures are imported into test modules and then requested by name.
+"tests/**" = ["F811", "F401"]

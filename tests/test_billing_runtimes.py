@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from world_maker import colabcli
 from world_maker.billing import ColabBilling
 from world_maker.worker import JobContext
@@ -212,7 +211,7 @@ def test_verify_billing_reports_charging_without_raising(world, monkeypatch, mod
 
 def test_billing_counts_sidecar_live_session_without_comfy(api, monkeypatch):
     from world_maker.kinds.session import verify_billing
-    other = api.add_session()
+    api.add_session()
     holder = _holder(api.world, marked=False)
     _billing(api.world, active=1)
     monkeypatch.setattr(api.world, "probe", lambda s: {"comfy": False, "sidecar": {}})
@@ -223,8 +222,9 @@ def test_billing_counts_sidecar_live_session_without_comfy(api, monkeypatch):
 
 def test_stop_does_not_mark_dead_when_only_comfy_is_down(api, monkeypatch):
     from types import SimpleNamespace
-    from world_maker.remote import RemoteError, SidecarClient
+
     from world_maker.kinds import session
+    from world_maker.remote import RemoteError, SidecarClient
     s = api.add_session()
     monkeypatch.setattr(SidecarClient, "shutdown", lambda sc: None)
     def no_comfy():

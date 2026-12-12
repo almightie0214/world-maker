@@ -11,7 +11,6 @@ from html import escape
 from queue import Empty
 
 import uvicorn
-
 from fastapi import Body, Depends, FastAPI, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
@@ -19,9 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import __version__
 from .core import JobError, QuotaError, World
+from .datasets import DatasetError
 from .packs import PackError
 from .presets import PresetError
-from .datasets import DatasetError
 from .webbuild import WebBuild
 from .worker import Worker
 

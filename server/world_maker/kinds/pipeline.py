@@ -4,8 +4,8 @@ from __future__ import annotations
 import json
 
 from ..core import JobError
-from ..packs import CANON, DATASET
 from ..kiln import profile
+from ..packs import CANON, DATASET
 from ..store import TERMINAL
 from . import generate, visual
 

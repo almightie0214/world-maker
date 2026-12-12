@@ -20,9 +20,9 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from .. import colabcli
-from .gen import ensure_models, handoff, stop_fetch
-from ..core import JobError, SHA_RE, World, sha256_file
+from ..core import SHA_RE, JobError, World, sha256_file
 from ..genbackend import CommandBackend, which
+from .gen import ensure_models, handoff, stop_fetch
 
 MAX_NOTE = 8000
 ASPECTS = {

@@ -10,7 +10,7 @@ import types
 from pathlib import Path
 
 import pytest
-
+from test_generate import BackendContext, command_script
 from world_maker import notebook
 from world_maker.billing import billing_stopped, parse_usage
 from world_maker.cli import resolve_bind
@@ -19,7 +19,6 @@ from world_maker.core import Cancelled, JobError
 from world_maker.genbackend import CommandBackend
 from world_maker.remote import RemoteError, SidecarClient
 from world_maker.workflows import load_templates, render, resolve_values
-from test_generate import BackendContext, command_script
 
 
 def test_shipped_templates_render():
@@ -135,6 +134,7 @@ def test_runtime_heartbeat_prints_only_when_stdout_is_idle(runtime, capsys):
 @pytest.mark.parametrize("mark", [None, "delivery-0123"])
 def test_runtime_run_failure_signals_before_unassign(runtime, monkeypatch, capsys, mark):
     import builtins
+
     from world_maker import colabcli
 
     wanted_gpu = "L4"
@@ -378,7 +378,9 @@ def test_prompt_write_runs_chosen_command_model(api, tmp_path, monkeypatch):
 
 def test_which_falls_back_to_registry_path(monkeypatch):
     """서버가 옛 PATH 로 떠 있어도 지금 PATH(레지스트리)에 있는 명령은 찾는다."""
-    import os, sys
+    import os
+    import sys
+
     import pytest
     from world_maker.genbackend import which
     if os.name != "nt":
@@ -391,6 +393,7 @@ def test_which_falls_back_to_registry_path(monkeypatch):
 def test_prompt_write_uses_session_llm(api, tmp_path, monkeypatch, colab):
     # 세션이 없어도 고를 수 있고, 자기 차례에 묶음 LLM을 갖춘 뒤 호출한다.
     from datetime import datetime, timedelta, timezone
+
     from world_maker.kinds import prompt
     current = datetime(2026, 11, 14, tzinfo=timezone.utc)
     m = api.world.monitor
@@ -446,6 +449,7 @@ def test_prompt_write_uses_session_llm(api, tmp_path, monkeypatch, colab):
 @pytest.mark.parametrize("session_model", [True, False])
 def test_idle_stop_prompt_uses_admitted_model(api, tmp_path, monkeypatch, session_model):
     from datetime import datetime, timedelta, timezone
+
     from world_maker.kinds import prompt
     current = datetime(2026, 11, 14, tzinfo=timezone.utc)
     m = api.world.monitor
@@ -453,7 +457,7 @@ def test_idle_stop_prompt_uses_admitted_model(api, tmp_path, monkeypatch, sessio
     m.since = current
     monkeypatch.setattr("world_maker.store.now", lambda: current.isoformat())
     monkeypatch.setattr("world_maker.core.now", lambda: current.isoformat())
-    s = api.add_session()
+    api.add_session()
     models = [{"name": "choice", "session": True, "bundle": "qwen-llm"} if session_model else
               {"name": "choice", "argv": [sys.executable, "-c", "print('prompt')"]}]
     monkeypatch.setattr(prompt, "models", lambda world: models)

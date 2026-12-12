@@ -464,7 +464,7 @@ it('팩 없는 생성 작업은 팩이 없어도 실행·실패·자동 탈락·
     return original(path, init);
   });
   const show = () => render(<Theme theme={neutralTheme} mode="light"><NoPackJobs onCreated={() => {}} /></Theme>);
-  let view = show();
+  const view = show();
   const toggle = await screen.findByRole('button', { name: '팩 없는 생성 작업 4' });
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await userEvent.click(toggle);
@@ -479,7 +479,7 @@ it('팩 없는 생성 작업은 팩이 없어도 실행·실패·자동 탈락·
   await userEvent.click(card('auto-concept').getByRole('button', { name: '결과·초안 보기' }));
   await userEvent.click(await screen.findByRole('button', { name: 'rejected.json' }));
   expect(screen.getByText(/자동 탈락 후보/)).toBeVisible();
-  view.unmount(); view = show();
+  view.unmount(); show();
   await userEvent.click(await screen.findByRole('button', { name: '팩 없는 생성 작업 4' }));
   expect(card('failed-concept').getByText(status('failed-concept'))).toBeVisible();
   expect(card('auto-concept').getByText(status('auto-concept'))).toBeVisible();

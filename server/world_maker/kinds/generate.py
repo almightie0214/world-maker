@@ -9,9 +9,21 @@ from ..core import JobError
 from ..genbackend import CommandBackend
 from ..packs import CANON, DATASET, REGISTRY, digest
 from ..store import encode_record
-from .factory import (EVAL_COUNTS, EVAL_FIELDS, _check_canon, _check_coverage,
-                      _is_str_list, _norm, _voice, cell_counts, check_item, emit, item_env,
-                      pair_counts, write_manifest)
+from .factory import (
+    EVAL_COUNTS,
+    EVAL_FIELDS,
+    _check_canon,
+    _check_coverage,
+    _is_str_list,
+    _norm,
+    _voice,
+    cell_counts,
+    check_item,
+    emit,
+    item_env,
+    pair_counts,
+    write_manifest,
+)
 
 TARGETS = {
     "concept": (), "canon": CANON, "coverage": (DATASET[0],),

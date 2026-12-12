@@ -8,10 +8,9 @@ import re
 from pathlib import Path
 
 import pytest
-
+from test_packs import CANON, create, detail, payload, write
 from world_maker import visual
 from world_maker.kinds import visual as kinds_visual
-from test_packs import CANON, create, detail, payload, write
 
 CANON_MD = "# 하늘\n## 기본\n바닷가 등대지기\n## 외형\n- 키 175cm, 마른 체형\n- 짧은 검은 머리, 둥근 안경\n## 성격\n침착함"
 
@@ -126,7 +125,7 @@ def test_screen_job_writes_refs_and_reuses_anchor(api, colab, pack):
     assert done["state"] == "succeeded", done["error"]
     view = detail(api)
     assert view["stages"]["S3"] == "확정"
-    refs = json.loads(api(f"GET", f"/packs/{pack}/files/refs/refs.json").content)
+    refs = json.loads(api("GET", f"/packs/{pack}/files/refs/refs.json").content)
     assert refs["style"] == "krea2" and refs["batch"] == 1 and 20 <= len(refs["refs"]) <= 40
     assert sum(r["role"] == "anchor" for r in refs["refs"]) == 1
     assert not any("face-03" in r["name"] for r in refs["refs"])
@@ -227,7 +226,8 @@ def test_pipeline_style_runs_screen_then_identity(api, colab, pack, trainable, m
     def runner(job, script, files):
         return (trained if script == "visual_train.py" else face_runner())(job, script, files)
     colab.job_runner = runner
-    from test_pipeline import done as finished, workers
+    from test_pipeline import done as finished
+    from test_pipeline import workers
     run = submit(api, "pipeline.run", pack=pack, through="character", style="krea2")
     with workers(api, lanes=("pipeline", "gen")):  # 부모가 자식을 기다리므로 줄마다 실제 스레드로 돌린다
         done = finished(api, run)
@@ -243,6 +243,7 @@ def test_train_script_fills_slots_and_finds_ai_toolkit_outputs(tmp_path, monkeyp
     import importlib.util
     import sys
     import types
+
     from world_maker.colabcli import COLAB
     monkeypatch.setitem(sys.modules, "visual_screen", types.SimpleNamespace(
         embedder=None, file_info=None, finish=None, write_json=None))

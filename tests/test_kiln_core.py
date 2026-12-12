@@ -5,9 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
-
 from world_maker.kiln import build, package, report, scoring, verify
-
 
 GROUPS = {"관측소": ["관측소", "관측대"]}
 EVAL = [{"id": f"e{n}", "type": kind, "question": f"질문 {n}", "checklist": ["관측소"]}
@@ -141,7 +139,7 @@ def test_scoring_rules():
     assert scoring.type_averages(rows, "adpt", lambda a, c: scoring.fact_score_v2(a, c, GROUPS)) == {
         "재현": 0.167, "적용": 1.0}
     assert scoring.type_averages(rows[1:2], "base", scoring.fact_score_v1) == {}
-    raw = '{"가":["가"],"관측소":["관측소","관측대"]}'.encode("utf-8")
+    raw = '{"가":["가"],"관측소":["관측소","관측대"]}'.encode()
     assert scoring.groups_sha256({"관측소": GROUPS["관측소"], "가": ["가"]}) == hashlib.sha256(raw).hexdigest()
     assert scoring.groups_sha256({"가": ["가"], "관측소": GROUPS["관측소"]}) == hashlib.sha256(raw).hexdigest()
     assert scoring.groups_errors(GROUPS) == []

@@ -24,6 +24,7 @@ export function OutputSelectionScope({ scope, items, restore = false, children }
   }, [id, active, setSelectionActive]);
   const available = items.filter(item => canTrashOutput(item.job, role) && !item.out.purging);
   const keys = JSON.stringify(available.map(item => outputKey(outputItem(item))));
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- selection is a fresh object each render; pruning keys only on item/scope changes is intended.
   useEffect(() => { selection.prune(JSON.parse(keys) as string[]); }, [keys, scope]);
   return <Context.Provider value={{ ...selection, scope, items: available, restore }}>
     <SelectionArea>{children}{selection.notice}</SelectionArea>

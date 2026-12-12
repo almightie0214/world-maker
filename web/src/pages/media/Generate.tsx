@@ -16,7 +16,7 @@ import { TextArea } from '@astryxdesign/core/TextArea';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { useCore, useResource } from '../../core';
 import { useSessionStatus } from '../../core/sessionStatus';
-import { OPEN, text } from '../../jobs/types';
+import { OPEN } from '../../jobs/types';
 import { startGpus } from '../sessions/types';
 import { baseName, genForm, groupParams, menuOf, optionsFor, parseArms, pathOfMenu, sceneSlots, sceneStyle, useGenForm, WEIGHT_FILE,
   type Catalog, type Workflow } from './generate/genForm';
@@ -68,6 +68,7 @@ export default function Generate({ menu = 'image' }: { menu?: string }) {
   const active = status.sessions.filter(s => s.state === 'active');
   useEffect(() => {
     if (!status.sessionsLoading && !status.sessionsError && form.sessionId && !active.some(s => s.id === form.sessionId)) genForm.set({ sessionId: '' });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- active is derived from status.sessions, which is listed.
   }, [status.sessions, status.sessionsLoading, status.sessionsError, form.sessionId]);
   const w = choices.find(w => w.name === form.workflow);
   const groups = w ? groupParams(w) : undefined;

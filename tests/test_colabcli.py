@@ -7,7 +7,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from world_maker import colabcli
 from world_maker.config import Config
 
@@ -220,6 +219,7 @@ def stage_trace(start, monkeypatch):
     """단계 저장마다 실제 job 이벤트 뒤 공개 GET과 디스크 기록을 함께 읽는다."""
     from datetime import datetime, timedelta, timezone
     from queue import Empty
+
     from world_maker.kinds import session
 
     ticks, trace = [], []
@@ -369,7 +369,6 @@ def test_session_start_does_not_claim_release_when_stop_fails(start):
 @pytest.mark.parametrize("path", ["/", "/ui/assets/app.js", "/ui/assets/style.css"])
 def test_ui_files_are_revalidated(world, tmp_path, path):
     from fastapi.testclient import TestClient
-
     from world_maker.app import create_app
     from world_maker.webbuild import WebBuild
 
@@ -654,8 +653,8 @@ def test_session_start_resumes_waiting_without_cli(start, previous_step):
                 "gpu_retries": 2, "resends": 1} if previous_step else None
     if previous:
         start.world.jobs.update(jid, start_stage=previous)
-    from world_maker.core import World
     from conftest import Api
+    from world_maker.core import World
     resumed = World(start.world.config, transport_factory=start.world.transport_factory, gpu_race=(), comfy_ws=None,
                     colab_run=start.world.colab_run, colab_spawn=start.world.colab_spawn,
                     app_url=start.world.app_url, start_timeout=20)
@@ -1010,6 +1009,7 @@ def test_settings_failed_atomic_write_keeps_file_and_memory(api, monkeypatch, st
 def test_settings_concurrent_saves_serialize_file_and_memory(api, monkeypatch):
     import threading
     from concurrent.futures import ThreadPoolExecutor
+
     from world_maker import core
 
     first_written, second_entered, release = threading.Event(), threading.Event(), threading.Event()

@@ -5,9 +5,7 @@ import hashlib
 import json
 
 import pytest
-
 from test_visual import done_files
-
 
 PNG = bytes.fromhex("89504e470d0a1a0a")
 

@@ -380,8 +380,8 @@ it('A/B 값: 쉼표 숫자 셋은 숫자 배열이고 축은 values에서 빠진
   expect(jobBody().params.values).not.toHaveProperty('lokr_strength');
 });
 
-it.each(['0.6oops, 0.8', 'NaN, 1', 'Infinity, 1', '0.6, , 1', '[null, 1]', '[true, 1]', '[{}, 1]', '[0.6,', '0.6', ''])
-('A/B 값: 잘못된 목록 %s는 접수하지 않고 필드 아래 오류와 원문을 남긴다', async text => {
+it.each(['0.6oops, 0.8', 'NaN, 1', 'Infinity, 1', '0.6, , 1', '[null, 1]', '[true, 1]', '[{}, 1]', '[0.6,', '0.6', ''])(
+  'A/B 값: 잘못된 목록 %s는 접수하지 않고 필드 아래 오류와 원문을 남긴다', async text => {
   await ready();
   fireEvent.click(screen.getByRole('switch', { name: /A\/B 비교/ }));
   const arms = screen.getByRole('textbox', { name: '값들 (쉼표로 구분)' });
@@ -396,8 +396,8 @@ it.each(['0.6oops, 0.8', 'NaN, 1', 'Infinity, 1', '0.6, , 1', '[null, 1]', '[tru
   expect(arms).not.toHaveAccessibleDescription(/값이 아닙니다|목록이어야 합니다/);
 });
 
-it.each(['[null,"character.safetensors"]', '["","character.safetensors"]'])
-('A/B 값: optional 축의 미사용 값 %s는 null로 접수한다', async text => {
+it.each(['[null,"character.safetensors"]', '["","character.safetensors"]'])(
+  'A/B 값: optional 축의 미사용 값 %s는 null로 접수한다', async text => {
   await ready();
   fireEvent.click(screen.getByRole('switch', { name: /A\/B 비교/ }));
   await choose('바꿀 것', 'LoKr');

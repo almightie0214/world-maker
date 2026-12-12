@@ -55,6 +55,7 @@ export function OutputsProvider({ children }: { children: ReactNode }) {
   media.current = { viewer, compare };
   useEffect(() => {
     alive.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- unmount-only cleanup; bumping the live counters is exactly what it should do.
     return () => { alive.current = false; ++revision.current; ++compareRead.current; pendingRef.current?.resolve(false); };
   }, []);
   useEffect(() => {

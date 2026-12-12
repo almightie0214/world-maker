@@ -9,11 +9,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 from conftest import Api, make_world
 from test_kiln_bake import baked, execute, failed_round, run_dir, submit_bake
-from test_kiln_train import Backend, ROOT, SETTINGS, job, read, script, uploaded_adapter
-from test_kiln_core import check, payload as core_payload, EVAL, GROUPS, VERSION, MODEL
+from test_kiln_core import EVAL, GROUPS, MODEL, VERSION, check
+from test_kiln_core import payload as core_payload
+from test_kiln_train import ROOT, SETTINGS, Backend, job, read, script, uploaded_adapter
 from test_packs import detail, write
 from world_maker.core import JobError
 from world_maker.kiln import benchmark, dpo, export, forgetting, judge, profile, report, scoring
@@ -990,9 +990,10 @@ def test_transport_rejected_before_queue_without_configuration(api, export_sidec
 @pytest.mark.parametrize("transport", ["drive", "s3", "hf"])
 def test_external_transport_job_keeps_small_json_on_sidecar(api, export_sidecar, tmp_path, monkeypatch, kind, transport):
     import os
+
     import httpx
-    from world_maker.kiln import artifacts
     from test_kiln_artifacts import configure, mock_http
+    from world_maker.kiln import artifacts
     for key in os.environ:
         if key.startswith(("WORLD_MAKER_S3_", "WORLD_MAKER_DRIVE_", "WORLD_MAKER_HF_")) or key in ("HF_TOKEN", "WORLD_MAKER_RCLONE_REMOTE"):
             monkeypatch.delenv(key)

@@ -52,6 +52,7 @@ function SessionJobs({ session }: { session: Session }) {
       });
     });
     return () => { active = false; controller.abort(); off(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- only resource.refresh is used; resource itself changes every render.
   }, [api, events, instance, session.id, resource.refresh]);
   const error = resource.error?.message || eventError;
   return <VStack gap={3}>

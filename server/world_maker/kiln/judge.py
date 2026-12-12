@@ -38,7 +38,7 @@ Respond with ONLY a single JSON object (no markdown prose outside JSON):
 
 def is_swapped(run_id: str, item_id: str) -> bool:
     """결정론적 해시로 A/B 배치 순서를 절반 확률로 뒤바꿔 위치 편향을 제거한다."""
-    digest = hashlib.sha256(f"{run_id}:{item_id}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"{run_id}:{item_id}".encode()).digest()
     return bool(digest[0] & 1)
 
 

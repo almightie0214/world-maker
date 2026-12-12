@@ -11,7 +11,6 @@ import tempfile
 import time
 from pathlib import Path, PurePosixPath
 
-
 GPU_NAME_HINTS = {
     "G4": ("RTX PRO 6000",),
     "A100": ("A100",),
