@@ -429,7 +429,7 @@ it.each(['none', 'opening', 'active', 'queued', 'finished'])('세션 칩의 공�
   const label = state === 'opening' ? 'L4 여는 중 · 준비 스크립트 전달 2/3' : state === 'queued' ? 'L4 여는 중 · 단계 확인 중' : state === 'active' ? 'A100 · 0분 · 10.0 CU' : 'GPU 꺼짐';
   fireEvent.click(screen.getByRole('button', { name: label }));
   const panel = await screen.findByRole('dialog', { name: 'GPU 세션' });
-  expect(within(panel).getByRole('link', { name: '세션 기록·모델 관리' })).toHaveAttribute('href', '#/sessions/sessions');
+  expect((await within(panel).findByRole('link', { name: '세션 기록·모델 관리' }))).toHaveAttribute('href', '#/sessions/sessions');
   expect(screen.queryByRole('button', { name: /^작업 .*진행 중$/ })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^실패/ })).not.toBeInTheDocument();
 });

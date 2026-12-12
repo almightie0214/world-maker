@@ -4,6 +4,26 @@ import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
 
+// The design system injects `@position-try` rules at runtime, which jsdom's CSS parser does not
+// know yet. jsdom keeps the rest of the sheet but reports every such rule as a css-parsing error
+// (about 450 lines per run). Drop only those reports and pass every other jsdom error through.
+type JSDOMError = Error & { type?: string; cause?: unknown };
+type JSDOMListener = (error: JSDOMError) => void;
+type VirtualConsole = {
+  listeners(event: 'jsdomError'): JSDOMListener[];
+  removeAllListeners(event: 'jsdomError'): void;
+  on(event: 'jsdomError', listener: JSDOMListener): void;
+};
+const virtualConsole = (globalThis as { jsdom?: { virtualConsole?: VirtualConsole } }).jsdom?.virtualConsole;
+if (virtualConsole) {
+  const forward = virtualConsole.listeners('jsdomError');
+  virtualConsole.removeAllListeners('jsdomError');
+  virtualConsole.on('jsdomError', error => {
+    if (error.type === 'css-parsing' && String((error.cause as Error | undefined)?.message).includes('@position-try')) return;
+    for (const listener of forward) listener(error);
+  });
+}
+
 // jsdom은 레이아웃을 계산하지 않는다. 부품의 관찰 등록/해제만 허용하며
 // 크기나 실제 화면 위치를 검사했다는 근거로 쓰지 않는다.
 if (!globalThis.ResizeObserver) {

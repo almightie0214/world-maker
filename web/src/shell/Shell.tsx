@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import { SideNav, SideNavItem } from '@astryxdesign/core/SideNav';
-import { BottomSheet } from '@astryxdesign/core/BottomSheet';
 import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Text } from '@astryxdesign/core/Text';
@@ -18,6 +17,9 @@ import { OutputsProvider } from '../outputs';
 import { Loading } from '../ui/status';
 import { useMobile } from './useMobile';
 import './shell.css';
+
+// Only the mobile layout uses the sheet; desktop never downloads its gesture stack.
+const BottomSheet = lazy(() => import('@astryxdesign/core/BottomSheet').then(module => ({ default: module.BottomSheet })));
 export { useMobile, MOBILE_QUERY } from './useMobile';
 
 export interface ShellProps {
@@ -141,7 +143,7 @@ export function ShellLayout({ menus: definitions = menus, header, counts = {} }:
               label={countLabel(moreCount)} />}</HStack>
         </Button>}
       </nav>
-      <BottomSheet label="더보기" isOpen={moreOpen} onOpenChange={setMoreOpen}>
+      <Suspense fallback={null}><BottomSheet label="더보기" isOpen={moreOpen} onOpenChange={setMoreOpen}>
         <VStack as="nav" gap={2} className="wm-more-menus" aria-label="더보기 메뉴">
           {overflow.map(menu => <Button className="wm-more-menu-button" key={menu.id} label={menu.label} icon={menu.icon}
             aria-current={route.menu.id === menu.id ? 'page' : undefined}
@@ -149,7 +151,7 @@ export function ShellLayout({ menus: definitions = menus, header, counts = {} }:
             onClick={() => navigate(menu)} />)}
           <Button className="wm-more-menu-button" label="닫기" variant="ghost" onClick={() => setMoreOpen(false)} />
         </VStack>
-      </BottomSheet>
+      </BottomSheet></Suspense>
     </>}
   </Theme>;
 }
