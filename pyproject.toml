@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "world-maker"
 version = "0.1.0"
-description = "로컬 PC에서 Colab GPU 위의 ComfyUI를 작업(job) 단위로 제어하는 제어판"
+description = "로컬 PC에서 Colab GPU를 작업(job) 단위로 부리는 창작 제어판: 세계·캐릭터·ComfyUI 그림·영상·캐릭터 LLM(Kiln)"
 requires-python = ">=3.10"
 # Ranges: floor = oldest combination the full test suite was verified on (2026-12),
 # ceiling = next major release.
