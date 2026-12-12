@@ -18,7 +18,6 @@ from pathlib import Path, PurePosixPath
 
 import kiln_scoring
 
-
 CHATML = "{% for message in messages %}{{ '<|im_start|>' + message['role'] + '\n' + message['content'] + '<|im_end|>\n' }}{% endfor %}{% if add_generation_prompt %}{{ '<|im_start|>assistant\n' }}{% endif %}"
 
 GPU_NAME_HINTS = {
@@ -529,8 +528,8 @@ class UnslothBackend:
         return _extract_history_metrics(trainer.state.log_history)
 
     def train_preference(self, rows, settings, work_dir, adapter_dir=None, method="dpo", val_rows=None):
-        from datasets import Dataset
         import trl
+        from datasets import Dataset
 
         self._prepare_peft(settings, adapter_dir)
         try:

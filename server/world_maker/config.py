@@ -37,7 +37,7 @@ class Config:
     gen_timeout: float = 1800.0
 
     @classmethod
-    def load(cls, home: str | Path | None = None) -> "Config":
+    def load(cls, home: str | Path | None = None) -> Config:
         home = Path(home or os.environ.get("WORLD_MAKER_HOME") or REPO_ROOT / ".world-maker")
         loras = os.environ.get("WORLD_MAKER_LORAS")
         packs = os.environ.get("WORLD_MAKER_PACKS")

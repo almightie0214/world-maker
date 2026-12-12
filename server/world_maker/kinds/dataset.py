@@ -9,7 +9,6 @@
 """
 from __future__ import annotations
 
-import json
 import re
 import shutil
 from pathlib import Path
@@ -18,8 +17,8 @@ from .. import visual
 from ..colabcli import COLAB
 from ..core import JobError, sha256_file
 from ..datasets import DatasetError
-from .factory import emit
 from . import prompt
+from .factory import emit
 from .visual import _remote, checkpoint_list, download_steps, fetch_checkpoints, fetch_steps
 
 MIN_ITEMS = 5

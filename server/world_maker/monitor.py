@@ -10,8 +10,8 @@ import re
 import threading
 import time
 import traceback
+from collections.abc import Callable
 from datetime import datetime
-from typing import Callable
 
 from . import colabcli
 from .store import TERMINAL

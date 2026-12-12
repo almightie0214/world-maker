@@ -4,7 +4,6 @@ import json
 from datetime import datetime
 
 import pytest
-
 from conftest import Api, make_world
 from world_maker import core, store
 from world_maker.kinds import gen

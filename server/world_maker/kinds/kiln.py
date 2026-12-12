@@ -8,9 +8,9 @@ from ..core import Cancelled, JobError
 from ..kiln import artifacts, build, dpo, export, forgetting, judge, package, profile, remote, report, verify
 from ..kiln.scoring import groups_sha256, probes_sha256
 from ..store import encode_record, now
+from . import prompt as prompt_kind
 from .factory import emit, write_manifest
 from .gen import handoff
-from . import prompt as prompt_kind
 from .session import GONE_AFTER
 
 INPUTS = ("canon.md", "dataset/items.jsonl", "dataset/eval.jsonl", "dataset/scoring-groups.json")

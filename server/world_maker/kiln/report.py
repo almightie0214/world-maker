@@ -2,13 +2,14 @@
 
 from .scoring import fact_score_v1, fact_score_v2, forgetting_summary, has_cjk, type_averages
 
-
 TYPES = ("재현", "적용", "경계")
 
 
 def verdict(items, integrity, groups):
     """재계산한 v2 평균으로 판정하고 양쪽의 한자 혼입 문항을 센다."""
-    scorer = lambda answer, checklist: fact_score_v2(answer, checklist, groups)
+    def scorer(answer, checklist):
+        return fact_score_v2(answer, checklist, groups)
+
     base = type_averages(items, "base", scorer)
     adapter = type_averages(items, "adpt", scorer)
     by_type = {}

@@ -75,6 +75,7 @@ function Session({ token, expire, children }: { token: string; expire: (message:
     if (!alive.current) return;
     events.stop();
     expire('토큰이 올바르지 않습니다');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- expire is re-created each render; the API must only rebuild when the token changes.
   }), [token, events]);
   const toast = useCallback((message: string) => setNotice(previous => ({ id: (previous?.id ?? 0) + 1, message })), []);
   useEffect(() => {

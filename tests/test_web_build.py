@@ -6,7 +6,6 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-
 from world_maker import files, webbuild
 from world_maker.app import create_app
 

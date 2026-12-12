@@ -5,9 +5,8 @@ import shutil
 import subprocess
 
 import pytest
-
-from world_maker.kinds import video
 from test_visual import face_runner, pack, submit, trained  # noqa: F401  (pack은 fixture)
+from world_maker.kinds import video
 
 SEGMENTS = [{"prompt": "she turns toward the window", "seconds": 4}, {"prompt": "she walks out", "seconds": 5}]
 CONST = ["navy coat", "rainy harbor"]
@@ -119,6 +118,7 @@ def test_concat_with_real_ffmpeg(tmp_path):
 
 def test_mcp_video_tools(api, colab, pack, joined):  # noqa: F811
     import json
+
     from conftest import Api
     from test_mcp_race import rpc
     trained(api, colab, pack)
@@ -179,6 +179,7 @@ GOOD = {"constants": CONST, "keyframes": FRAMES, "segments": SEGMENTS}
 def llm(monkeypatch):
     """모델 경계만 바꾼다: 차례대로 답을 돌려주고 받은 지시를 기록한다."""
     import json
+
     from world_maker.kinds import prompt
     answers, seen = [], []
     monkeypatch.setattr(prompt, "unavailable", lambda world, m: None)
@@ -296,6 +297,7 @@ def test_session_llm_judges_on_the_same_session_after_generation(api, colab, mon
     """판정용 세션을 따로 열지 않는다: 스틸을 다 만든 뒤 같은 세션의 GPU를 LLM에 넘겨 판정한다."""
     import json
     import re
+
     import httpx
     from world_maker.kinds import prompt
     monkeypatch.setattr(prompt, "unavailable", lambda world, m: None)

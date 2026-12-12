@@ -16,8 +16,8 @@ import tempfile
 from pathlib import Path
 
 from .. import visual
-from ..workflows import for_values
 from ..core import JobError, sha256_file
+from ..workflows import for_values
 from . import gen
 from .visual import _output_file, _refs, _remote, character_params, generate_runs
 

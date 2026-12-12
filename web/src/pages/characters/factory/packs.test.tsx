@@ -285,7 +285,7 @@ it.each([
 });
 
 it('팩·원본·레지스트리별 작성값을 전환과 화면 재진입 뒤에도 보존한다', async () => {
-  let view = page(); await openSource(); edit('concept draft');
+  const view = page(); await openSource(); edit('concept draft');
   await closeDrawer();
   await userEvent.click(screen.getByRole('button', { name: 'canon.md' }));
   await waitFor(() => expect(input()).toHaveValue('canon')); edit('canon draft');
@@ -301,7 +301,7 @@ it('팩·원본·레지스트리별 작성값을 전환과 화면 재진입 뒤�
   await navigate('aaa');
   await userEvent.click(await screen.findByRole('button', { name: 'concept.json' }));
   await waitFor(() => expect(input()).toHaveValue('concept draft'));
-  view.unmount(); view = page(); await navigate();
+  view.unmount(); page(); await navigate();
   await userEvent.click(await screen.findByRole('button', { name: 'canon.md' }));
   await waitFor(() => expect(input()).toHaveValue('canon draft'));
 });

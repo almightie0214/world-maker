@@ -9,8 +9,8 @@ import time
 from .. import colabcli
 from ..billing import billing_stopped
 from ..core import JobError, World, gpu_matches
-from ..store import now
 from ..remote import RemoteError
+from ..store import now
 from ..worker import sleep_interval
 
 

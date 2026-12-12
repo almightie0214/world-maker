@@ -44,7 +44,7 @@ def _https(endpoint):
                 or parsed.password or parsed.query or parsed.fragment
                 or any(c.isspace() for c in endpoint)):
             raise ValueError
-        parsed.port
+        _ = parsed.port  # urllib raises ValueError for a malformed or out-of-range port
         return parsed
     except (ValueError, TypeError):
         raise ValueError("Artifact endpoint must be an HTTPS URL without credentials or query") from None

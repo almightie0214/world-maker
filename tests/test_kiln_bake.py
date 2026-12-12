@@ -7,14 +7,13 @@ import threading
 
 import httpx
 import pytest
-
 from conftest import Api, make_world
 from test_factory import run_audit
 from test_packs import complete_sources, detail, payload, write
 from world_maker.kiln import package, profile, remote, scoring
-from world_maker.worker import JobContext
 from world_maker.kinds import kiln
 from world_maker.remote import SidecarClient
+from world_maker.worker import JobContext
 
 MODEL = "Qwen/Qwen3-8B"
 

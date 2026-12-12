@@ -74,6 +74,7 @@ export default function Characters() {
   const styles = Object.entries(visualProfile.data?.styles ?? {}).filter(([, s]) => !s.train_blocked).map(([name]) => name);
   useEffect(() => events.on('registry', event => {
     if (event.name === '_worlds.json') void worlds.refresh();
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- worlds.refresh is the stable member used here.
   }), [events, worlds.refresh]);
   const { form, pending, draft } = usePipelineDraft(api);
   useEffect(() => {
@@ -87,6 +88,7 @@ export default function Characters() {
   }, [profile.data, profile.loading, profile.error, draft]);
   useEffect(() => {
     if (!visualProfile.loading && !visualProfile.error && visualProfile.data) draft.choices({ styles });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- styles is derived from visualProfile.data, which is listed.
   }, [visualProfile.data, visualProfile.loading, visualProfile.error, draft]);
   const [newOpen, setNewOpen] = useState(false);
   const [registryOpen, setRegistryOpen] = useState(false);

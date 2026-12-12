@@ -16,16 +16,15 @@ from __future__ import annotations
 
 import json
 import os
-import secrets
 import re
-import time
-
-import httpx
+import secrets
 import subprocess
 import tempfile
+import time
+from collections.abc import Callable, Collection
 from pathlib import Path
-from collections.abc import Collection
-from typing import Callable
+
+import httpx
 
 from .config import REPO_ROOT, Config
 

@@ -7,12 +7,11 @@ from pathlib import Path
 
 import httpx
 import pytest
-
-from world_maker.config import REPO_ROOT
-from world_maker.kiln import remote
-from world_maker.core import Cancelled, JobError
-from world_maker.remote import DISCONNECTED, RemoteError, SidecarClient
 from test_misc import runtime
+from world_maker.config import REPO_ROOT
+from world_maker.core import Cancelled, JobError
+from world_maker.kiln import remote
+from world_maker.remote import DISCONNECTED, RemoteError, SidecarClient
 
 
 @pytest.mark.parametrize("mounted", [True, False, "true", 1, 0, None, "missing"])

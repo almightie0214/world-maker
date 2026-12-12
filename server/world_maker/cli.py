@@ -114,6 +114,7 @@ def cmd_gen_config(args) -> None:
     """학습 설정 1회분. 공통·모델 프로필은 colab/visual.json, 실행 변수만 인자로. JSON은 YAML이기도 해서
     ai-toolkit에 config.yaml로 그대로 넘길 수 있다."""
     import json
+
     from . import visual
     try:
         config = visual.trainer_config(args.profile, trainer=args.trainer, name=args.name, trigger=args.trigger,
@@ -133,6 +134,7 @@ def cmd_gen_config(args) -> None:
 
 def cmd_kiln(args) -> None:
     import json
+
     from .core import World
     cfg = Config.load(args.home)
     world = World(cfg)

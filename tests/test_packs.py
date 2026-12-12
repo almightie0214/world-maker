@@ -5,11 +5,9 @@ import json
 from queue import Empty
 
 import pytest
-
 from test_factory import CANON, COVERAGE, EVALS, ITEMS
 from world_maker.kinds.factory import pack_version
 from world_maker.packs import PackError
-
 
 CONCEPT = {"name": "하늘", "identity": "배를 안내하는 등대지기", "place": "바닷가 등대",
            "seeds": ["꼼꼼함", "침착함"], "slots": {"genre": "일상", "world": "어촌 마을"}}
@@ -63,7 +61,7 @@ def generate_job(api, drafts, inputs=None, *, target="canon", pack="haneul", sta
 
 def complete_sources(api):
     create(api)
-    sources = {"canon.md": "# 하늘\n바닷가 등대지기".encode("utf-8"), "canon.json": payload(CANON),
+    sources = {"canon.md": "# 하늘\n바닷가 등대지기".encode(), "canon.json": payload(CANON),
                "dataset/coverage.json": payload(COVERAGE),
                "dataset/items.jsonl": b"\n".join(payload(i) for i in ITEMS),
                "dataset/eval.jsonl": b"\n".join(payload(e) for e in EVALS),

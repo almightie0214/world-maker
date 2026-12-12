@@ -12,7 +12,6 @@ from types import SimpleNamespace
 import httpx
 import pytest
 import uvicorn
-
 from world_maker.app import AppServer, create_app
 from world_maker.core import Kind
 from world_maker.worker import JobContext, Worker, sleep_interval
@@ -268,8 +267,8 @@ def test_monitor_publishes_only_changes(api, monkeypatch):
         for stamp, comfy, balance in [("a", True, 10), ("b", True, 10), ("c", False, 9)]:
             probe = {"comfy": comfy, "checked_at": stamp}
             billing = {"ok": True, "balance": balance, "checked_at": stamp}
-            monkeypatch.setattr(world, "probe", lambda s: probe)
-            monkeypatch.setattr(world.billing, "usage", lambda: billing)
+            monkeypatch.setattr(world, "probe", lambda s, probe=probe: probe)
+            monkeypatch.setattr(world.billing, "usage", lambda billing=billing: billing)
             world.monitor.refresh_probes()
             world.monitor.refresh_billing()
             if stamp == "b":

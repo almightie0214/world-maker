@@ -255,7 +255,6 @@ def validate_screen(world, params, role):
 def run_screen(ctx) -> dict:
     world, conditions = ctx.world, ctx.job["conditions"]
     plan = gen._plan(ctx)
-    t = plan["template"]
     comfy, sidecar = gen._clients(ctx)
     if sidecar is None:
         raise JobError("레퍼런스 선정에는 사이드카가 있는 세션이 필요합니다")

@@ -6,9 +6,14 @@ import json
 from collections import Counter
 
 import pytest
-
 from world_maker.kinds.factory import (
-    audit, cell_counts, check_item, item_env, pack_version, pair_counts, register_violations,
+    audit,
+    cell_counts,
+    check_item,
+    item_env,
+    pack_version,
+    pair_counts,
+    register_violations,
 )
 
 CANON = {

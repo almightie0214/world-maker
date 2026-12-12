@@ -8,16 +8,15 @@ import time
 from contextlib import contextmanager
 
 import pytest
-
 from conftest import Api, make_world
+from test_factory import CANON, COVERAGE, EVALS, ITEMS, run_audit
+from test_kiln_bake import execute, failed_round, install_sidecar, submit_bake
+from test_packs import CONCEPT, complete_sources, create, detail, payload, sha, write
 from world_maker.core import JobError
 from world_maker.genbackend import CommandBackend
-from world_maker.kinds.generate import rows
-from world_maker.kinds import pipeline
 from world_maker.kiln import profile
-from test_kiln_bake import install_sidecar, execute, failed_round, submit_bake
-from test_factory import CANON, COVERAGE, EVALS, ITEMS, run_audit
-from test_packs import CONCEPT, complete_sources, create, detail, payload, sha, write
+from world_maker.kinds import pipeline
+from world_maker.kinds.generate import rows
 
 
 class Generator:

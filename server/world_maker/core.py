@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import hashlib
-import os
 import hmac
-import json
-import threading
 import ipaddress
+import json
+import os
 import re
 import socket
-from urllib.parse import urlsplit
+import threading
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -308,8 +309,8 @@ class World:
                     setattr(self, key, value)
             except (ValueError, JobError) as e:
                 raise ValueError(f"{settings_path}: {e}") from e
-        from .monitor import Monitor
         from .events import Hub
+        from .monitor import Monitor
         self.event_log = EventLog(self.config.home)  # 진단용 JSONL — 절대 호출부를 깨지 않는다
         self.events = Hub()
         self.monitor = Monitor(self)

@@ -8,11 +8,10 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
-
 from conftest import Api, make_world
+from fakes import COMFY_URL, SIDECAR_TOKEN, SIDECAR_URL
 
 DAY = datetime.now().strftime("%m%d")  # 결과 파일 이름의 그날 접두 (gen._local_name 과 같은 규칙)
-from fakes import COMFY_URL, SIDECAR_TOKEN, SIDECAR_URL
 
 
 def submit(api, kind, params, role="agent"):
@@ -588,6 +587,7 @@ def test_private_files_and_odd_auth(api, config):
         assert [p.stat().st_mode & 0o777 for p in paths] == [0o700, 0o600, 0o600]
     else:  # Windows 는 POSIX 권한 비트 대신 ACL — SDDL 로 보면 언어와 상관없이 SID 가 나온다
         import subprocess
+
         from world_maker.config import _user_sid
         cmd = "; ".join(f"(Get-Acl -LiteralPath '{p}').Sddl" for p in paths)
         out = subprocess.run(["powershell", "-NoProfile", "-Command", cmd],
@@ -772,6 +772,7 @@ def test_remote_stall_is_disconnected():
     import socket
     import threading
     import time
+
     from world_maker.remote import ComfyClient, RemoteError
 
     srv = socket.socket()
@@ -1742,7 +1743,8 @@ def test_explicit_session_waits_for_direct_use_and_rejects_open_stop(api):
 @pytest.mark.parametrize("action", ["direct", "idle"])
 def test_session_selection_and_running_are_one_admission(api, colab, monkeypatch, idle_clock, action):
     import threading
-    from world_maker.core import Kind, JobError
+
+    from world_maker.core import JobError, Kind
     s = api.add_session()
     idle_clock(11)
     picked, attempted, handling, finish = (threading.Event() for _ in range(4))
@@ -1810,6 +1812,7 @@ def test_direct_use_handoff_failure_is_retained_on_card(api, monkeypatch):
 
 def test_create_app_workers_serialize_all_gpu_jobs_but_external_prompt_runs(api):
     import threading
+
     from world_maker.store import TERMINAL
     world = api.world
     first = api.add_session()
@@ -1906,6 +1909,7 @@ def test_generation_manifest_failure_clears_model_request(api, colab, monkeypatc
 def test_direct_handoff_wait_keeps_other_control_independent(api, colab, monkeypatch, later):
     import threading
     from concurrent.futures import ThreadPoolExecutor
+
     from world_maker.remote import SidecarClient
     world = api.world
     first = api.add_session()

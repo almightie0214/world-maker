@@ -10,9 +10,8 @@ import socket
 import threading
 import time
 
-from world_maker.remote import WS_GUID, ComfyWatch, WebSocket
-
 from test_jobs import job, submit
+from world_maker.remote import WS_GUID, ComfyWatch, WebSocket
 
 
 def frame(opcode: int, payload: bytes, fin: bool = True) -> bytes:

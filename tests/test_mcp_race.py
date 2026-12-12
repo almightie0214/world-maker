@@ -8,7 +8,6 @@ import time
 from types import SimpleNamespace
 
 import pytest
-
 from world_maker import colabcli
 from world_maker.kinds import session
 
@@ -316,6 +315,7 @@ def test_job_opened_start_races_only_gpus_that_fit(api, monkeypatch):
 
 def test_wait_wakes_on_job_change_not_on_a_timer(muse):
     import time
+
     from world_maker import mcp
     world = muse.world
     job = world.jobs.create("video.render", {}, "agent", None)

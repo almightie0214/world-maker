@@ -5,7 +5,6 @@ import json
 import httpx
 import pytest
 
-
 PROMPT = "A lighthouse by the sea.\nSoft light."
 
 

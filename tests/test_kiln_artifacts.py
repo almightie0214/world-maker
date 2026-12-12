@@ -1,5 +1,5 @@
-import hashlib
 import asyncio
+import hashlib
 import json
 import logging
 import subprocess
@@ -11,11 +11,10 @@ from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
-
+from test_kiln_train import Backend, job, read, script, uploaded_adapter
+from test_kiln_v2 import export_script
 from world_maker.core import Cancelled
 from world_maker.kiln import artifacts, remote
-from test_kiln_train import Backend, script, job, read, uploaded_adapter
-from test_kiln_v2 import export_script
 
 
 @pytest.fixture(autouse=True)
@@ -594,9 +593,9 @@ def multipart_spec():
 
 @pytest.mark.parametrize("raw", [b"", b"abcd", b"abcdefghi"])
 def test_stage_multipart_streams_exact_slices_and_completion_xml(tmp_path, monkeypatch, raw):
+    import urllib.request
     from contextlib import nullcontext
     from xml.etree import ElementTree as ET
-    import urllib.request
     source = tmp_path / "weights.gguf"
     source.write_bytes(raw)
     parts, requests = [], []
@@ -632,8 +631,8 @@ def test_stage_multipart_streams_exact_slices_and_completion_xml(tmp_path, monke
 @pytest.mark.parametrize("failure", ["part_http", "part_exception", "etag", "complete_http", "error_xml",
     "namespaced_error", "invalid_xml", "too_many", "part_http_url", "complete_http_url", "abort_http_url", "abort_failure"])
 def test_stage_multipart_failures_abort_and_sanitize(tmp_path, monkeypatch, failure):
-    from contextlib import nullcontext
     import urllib.request
+    from contextlib import nullcontext
     source = tmp_path / "weights.gguf"
     source.write_bytes(b"abcdefghi")
     spec = multipart_spec()

@@ -8,10 +8,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-
 from world_maker.core import JobError
 from world_maker.kinds.prompt import check_references, image_type
-
 
 PNG = b"\x89PNG\r\n\x1a\nreference one"
 JPEG = b"\xff\xd8\xffreference two"
@@ -375,8 +373,8 @@ def test_graph_models_uses_rendered_values_of_all_arms(monkeypatch):
 
 @pytest.mark.parametrize("failure", ["error", "timeout", "cancelled"])
 def test_ensure_models_full_list_and_failure_cleanup(api, colab, monkeypatch, failure):
-    from world_maker.kinds import gen
     from world_maker.core import Cancelled, Kind
+    from world_maker.kinds import gen
     from world_maker.worker import JobContext
     session = api.add_session()
     api.world.kinds["test.fetch"] = Kind("test.fetch", lambda ctx: None, lambda *args: None, needs_session=False)
