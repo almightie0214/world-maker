@@ -445,45 +445,79 @@ def uses_session_train(job) -> bool:
     return "pick" not in job["params"]
 
 
-# ---------- 캐릭터로 생성 (gen.image·gen.ab의 character) ----------
+# ---------- 캐릭터로 생성 (gen.image·gen.ab의 character·characters·world) ----------
 
-def character_params(world, params: dict) -> tuple[dict, dict | None]:
-    """character(팩 id)가 있으면 그 작풍의 정체성 LoKr·트리거를 값에 넣은 params와 기록할 정보를 돌려준다.
-    워크플로는 생략하면 작풍의 것, LoKr 자리는 사람이 다른 값을 넣었으면 거절한다(조용히 덮어쓰지 않는다)."""
-    if "character" not in params:
-        return params, None
-    if "graph" in params:
-        raise JobError("character는 graph 직접 지정과 함께 줄 수 없습니다.")
-    pack = params["character"]
-    name, cfg, _ = _style(params.get("style"))
+MAX_CAST = 4  # 한 장면에 겹쳐 쓸 정체성 LoKr 수. 더 겹치면 얼굴이 섞여 정체성이 무너진다.
+
+
+def _identity(world, pack, name: str) -> dict:
     with world.packs.lock:
         view = world.packs.get(pack)
         sel = selection_path(name)
         if sel not in view["files"] or sel in view["stale"]:
             raise JobError(f"캐릭터 {pack}의 {name} 정체성 LoRA가 없거나 재실행 필요입니다 — 그림 탭에서 학습하세요.")
         chosen = json.loads(world.packs.read(pack, sel)[0])
-        token = view["token"]
+        return {"pack": pack, "style": name, "token": view["token"], "lokr": chosen["lokr"],
+                "run": chosen["run"], "step": chosen["step"]}
+
+
+def _scene_world(world, wid) -> dict:
+    if not isinstance(wid, str):
+        raise JobError("world는 세계 id 문자열이어야 합니다.")
+    found = next((w for w in world.packs.worlds() if w["id"] == wid), None)
+    if found is None:
+        raise JobError(f"세계 없음: {wid}")
+    return {"id": found["id"], "name": found["name"]}
+
+
+def character_params(world, params: dict) -> tuple[dict, dict]:
+    """character(팩 id 하나) 또는 characters(팩 id 목록)가 있으면 그 작풍의 정체성 LoKr·트리거를 값에 넣은
+    params와 조건에 기록할 정보를 돌려준다. 캐릭터는 LoKr 자리(lokr, lokr_2 …)를 차례로 맡는다.
+    워크플로는 생략하면 작풍의 것, 맡은 자리에 사람이 다른 값을 넣었으면 거절한다(조용히 덮어쓰지 않는다).
+    world(세계 id)는 그래프를 바꾸지 않고, 장면이 어느 세계 것인지 조건에 남긴다."""
+    record: dict = {}
+    if "world" in params:
+        record["world"] = _scene_world(world, params["world"])
+    if "character" in params and "characters" in params:
+        raise JobError("character와 characters 중 하나만 주세요.")
+    if "character" not in params and "characters" not in params:
+        return {k: v for k, v in params.items() if k != "world"}, record
+    if "graph" in params:
+        raise JobError("character는 graph 직접 지정과 함께 줄 수 없습니다.")
+    many = "characters" in params
+    packs = params["characters"] if many else [params["character"]]
+    if (not isinstance(packs, list) or not 1 <= len(packs) <= MAX_CAST
+            or not all(isinstance(p, str) and p for p in packs) or len(set(packs)) != len(packs)):
+        raise JobError(f"characters는 겹치지 않는 팩 id 1~{MAX_CAST}개의 목록이어야 합니다.")
+    name, cfg, _ = _style(params.get("style"))
+    cast = [_identity(world, pack, name) for pack in packs]
     slot = cfg.get("lora_param")
     workflow = params.get("workflow") or cfg["workflow"]
     t = world.templates().get(workflow)
     if not slot or not t or slot not in t["params"]:
         raise JobError(f"워크플로 {workflow}에 작풍 {name}의 LoKr 자리({slot})가 없습니다.")
-    world.lora_path(chosen["lokr"])  # 설치된 파일이 있는지 — 없으면 JobError
+    if len(cast) > 1 and not t["params"][slot].get("repeat"):
+        raise JobError(f"워크플로 {workflow}의 LoKr 자리({slot})는 하나뿐이라 캐릭터를 여럿 넣을 수 없습니다.")
     values = dict(params.get("values") or {})
-    if values.get(slot) not in (None, chosen["lokr"]):
-        raise JobError(f"character를 주면 {slot}는 캐릭터의 LoKr({chosen['lokr']})입니다. 다른 값을 넣지 마세요.")
-    if params.get("axis") == slot:
-        raise JobError(f"character와 {slot} 축 비교는 함께 쓸 수 없습니다.")
-    values[slot] = chosen["lokr"]
+    for i, c in enumerate(cast):
+        world.lora_path(c["lokr"])  # 설치된 파일이 있는지 — 없으면 JobError
+        key = slot if i == 0 else f"{slot}_{i + 1}"
+        if values.get(key) not in (None, "", c["lokr"]):
+            raise JobError(f"character를 주면 {key}는 캐릭터의 LoKr({c['lokr']})입니다. 다른 값을 넣지 마세요.")
+        if params.get("axis") == key:
+            raise JobError(f"character와 {key} 축 비교는 함께 쓸 수 없습니다.")
+        values[key] = c["lokr"]
+    tokens = [c["token"] for c in cast]
 
     def tag(prompt):
-        return prompt if isinstance(prompt, str) and token in prompt else ", ".join(p for p in (token, prompt) if p)
+        prompt = prompt if isinstance(prompt, str) else ""
+        return ", ".join(p for p in (*[tk for tk in tokens if tk not in prompt], prompt) if p)
     if "prompt" in t["params"] and params.get("axis") != "prompt":
         values["prompt"] = tag(values.get("prompt", ""))
     out = {**params, "workflow": workflow, "values": values}
     if params.get("axis") == "prompt":
         out["arms"] = [tag(a) for a in params.get("arms") or []]
-    out.pop("character", None)
-    out.pop("style", None)
-    return out, {"pack": pack, "style": name, "token": token, "lokr": chosen["lokr"],
-                 "run": chosen["run"], "step": chosen["step"]}
+    for key in ("character", "characters", "style", "world"):
+        out.pop(key, None)
+    record["characters" if many else "character"] = cast if many else cast[0]
+    return out, record

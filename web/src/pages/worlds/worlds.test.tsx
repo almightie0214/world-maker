@@ -451,3 +451,26 @@ it('Web Crypto 없는 HTTP에서도 긴 한글 본문의 SHA-256을 정확히 �
   ];
   for (const [text, expected] of vectors) expect(await sha256(new TextEncoder().encode(text))).toBe(expected);
 });
+
+it('장면 만들기: 저장된 출연진 중 정체성 LoRA가 있는 캐릭터를 골라 그림 화면으로 넘긴다', async () => {
+  const { genForm } = await import('../media/generate/genForm');
+  genForm.reset();
+  fetcher.mockImplementation(async (path: string) => {
+    if (path === registry) return json({ worlds }, 200, { 'X-Sha256': base });
+    if (path === '/packs') return json([{ id: 'alpha', name: '알파', token: 'ch_alpha', identity_styles: ['krea2', 'moss'] },
+      { id: 'beta', name: '베타', token: 'ch_beta', identity_styles: ['moss'] }, { id: 'gamma', name: '감마', token: 'ch_gamma' }]);
+    throw new Error(`예상하지 못한 요청: ${path}`);
+  });
+  worlds[0].cast = { alpha: 'home', beta: 'cameo', gamma: 'cameo' };
+  display(); await ready();
+  await userEvent.click(screen.getByRole('button', { name: '첫 세계' }));
+  const section = await screen.findByRole('region', { name: '장면 만들기' });
+  expect(within(section).getByText(/정체성 LoRA가 없는 출연자: 감마/)).toBeVisible();
+  await userEvent.click(within(section).getByRole('checkbox', { name: '알파 · ch_alpha' }));
+  await userEvent.click(within(section).getByRole('checkbox', { name: '베타 · ch_beta' }));
+  await userEvent.click(within(section).getByRole('button', { name: '2명으로 그림 만들기' }));
+  // 알파·베타가 같이 가진 작풍은 moss뿐이다.
+  expect(genForm.getSnapshot().scene).toEqual({ world: 'w_one', characters: ['alpha', 'beta'], style: 'moss', open: true });
+  expect(window.location.hash).toBe('#/media/media');
+  genForm.reset();
+});

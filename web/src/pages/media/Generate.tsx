@@ -18,13 +18,14 @@ import { useCore, useResource } from '../../core';
 import { useSessionStatus } from '../../core/sessionStatus';
 import { OPEN, text } from '../../jobs/types';
 import { startGpus } from '../sessions/types';
-import { baseName, genForm, groupParams, menuOf, optionsFor, parseArms, pathOfMenu, useGenForm, WEIGHT_FILE,
+import { baseName, genForm, groupParams, menuOf, optionsFor, parseArms, pathOfMenu, sceneSlots, sceneStyle, useGenForm, WEIGHT_FILE,
   type Catalog, type Workflow } from './generate/genForm';
 import { HELP, imageLabel, LABELS, PROMPT_SCHEMAS } from './generate/fieldMeta';
 import { ImageInput } from './generate/ImageInput';
 import { queueGeneration } from './generate/queueGeneration';
 import { PresetControls, useFormPresets } from './generate/Presets';
 import { RecentWork } from './generate/RecentWork';
+import { ScenePanel } from './generate/ScenePanel';
 import PromptTools from './references/PromptTools';
 import { useMobile } from '../../shell/useMobile';
 import { Failure, Loading } from '../../ui/status';
@@ -103,8 +104,13 @@ export default function Generate({ menu = 'image' }: { menu?: string }) {
     const { min, max } = w!.params[name];
     return `권장 ${d}${min != null && max != null ? ` · ${min}~${max}` : ''}${String(d) !== (form.values[name] ?? '') ? ' · 바뀜' : ''}`;
   };
+  // 장면의 캐릭터가 맡은 LoKr 칸은 접수 때 서버가 채운다 — 폼에서는 잠가 보여 준다.
+  const bound = form.scene.characters.length ? sceneStyle(form, w) : undefined;
+  const occupied = bound ? sceneSlots(bound.slot, form.scene.characters.length) : [];
   const field = (name: string) => {
     const p = w!.params[name], value = form.values[name] ?? '', error = form.errors[name];
+    if (occupied.includes(name)) return <TextInput key={name} label={labelOf(name)} width="100%" isDisabled
+      value={`캐릭터 ${form.scene.characters[occupied.indexOf(name)]}의 정체성 LoKr`} description="등장에서 고른 캐릭터 — 접수 때 채웁니다" />;
     const disabled = form.ab && form.axis === name;
     const common = { label: labelOf(name), labelTooltip: helpOf(name), isDisabled: disabled, width: '100%', 'aria-invalid': !!error,
       description: w!.params[name].type === 'lora' ? loraAbout.get(value) : recommend(name), status: error ? { type: 'error' as const, message: error } : undefined };
@@ -188,6 +194,7 @@ export default function Generate({ menu = 'image' }: { menu?: string }) {
               {(!!groups.input.length || 'negative' in w.params) && <VStack role="region" aria-label="입력" gap={4} paddingInline={4}>
                 <Heading level={2}>{'prompt' in w.params ? '무엇을' : '입력'}</Heading>
                 {groups.input.filter(n => w.params[n].type === 'image').map(field)}
+                {'prompt' in w.params && <ScenePanel w={w} />}
                 {'prompt' in w.params && <PromptTools />}
                 {schema && <VStack gap={2} role="group" aria-label="프롬프트 구조">
                   <Grid columns={{ minWidth: 220, repeat: 'fit' }} gap={2}>

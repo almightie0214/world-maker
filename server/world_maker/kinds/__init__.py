@@ -13,12 +13,12 @@ def register_all(world) -> None:
     for k in (
         Kind("gen.image", gen.run_image, gen.validate_image,
              params={"workflow": str, "graph": dict, "values": dict, "session_id": str, "prompt_job": str,
-                     "character": str, "style": str},
+                     "character": str, "characters": list, "style": str, "world": str},
              prepare=gen.prepare),
         Kind("gen.ab", gen.run_ab, gen.validate_ab,
              # graph 직접 지정은 축으로 쓸 파라미터 정의가 없어 A/B 가 성립하지 않는다 — 받지 않는다
              params={"workflow": str, "values": dict, "axis": str, "arms": list, "session_id": str,
-                     "prompt_job": str, "character": str, "style": str},
+                     "prompt_job": str, "character": str, "characters": list, "style": str, "world": str},
              prepare=gen.prepare),
         # 게이트 없음(사용자 결정): 에이전트가 혼자 띄울 수 있다. 준비가 15분까지 걸리므로 종료(control)와
         # 줄을 나눈다 — 시작이 도는 동안에도 종료는 바로 돈다.

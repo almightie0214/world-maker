@@ -182,9 +182,7 @@ def validate_image(world: World, params: dict, role: str) -> dict:
     params, character = _character(world, params)
     t = _template(world, params)
     values = _resolve(world, t, params.get("values") or {})
-    conditions = None if "graph" in params else {"workflow": t["name"], "values": values}
-    if character:
-        conditions["character"] = character
+    conditions = None if "graph" in params else {"workflow": t["name"], "values": values, **character}
     return _admit(world, params, t, [{"key": "main", "values": values}], conditions)
 
 
@@ -203,9 +201,7 @@ def validate_ab(world: World, params: dict, role: str) -> dict:
     runs = [{"key": f"arm{i}", "values": r, "arm": i, "value": r[axis]} for i, r in enumerate(resolved)]
     conditions = None if "graph" in params else {
         "workflow": t["name"], "fixed": {k: v for k, v in resolved[0].items() if k != axis},
-        "axis": axis, "arms": [r[axis] for r in resolved]}
-    if character:
-        conditions["character"] = character
+        "axis": axis, "arms": [r[axis] for r in resolved], **character}
     return _admit(world, params, t, runs, conditions)
 
 

@@ -896,7 +896,7 @@ def test_status_reads_each_pack_once(api, monkeypatch, packs):
     ordered = [created[pack] for pack in sorted(packs)]
     # id 목록 API 도입 뒤에도 기존 팩 목록의 필드와 순서는 유지한다.
     assert api("GET", "/packs").json() == [
-        {k: view[k] for k in ("id", "name", "token", "version", "stages", "stale")}
+        {**{k: view[k] for k in ("id", "name", "token", "version", "stages", "stale")}, "identity_styles": []}
         for view in ordered]
     expected = [{"pack": view["id"], "name": view["name"], "token": view["token"],
                  "version": view["version"], "character": "partial", "stale": [],

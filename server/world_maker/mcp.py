@@ -32,10 +32,14 @@ TOOLS = [
      "description": "그림·영상 생성을 접수하고 작업 id를 돌려준다. 세션이 없으면 서버가 연다(H100→G4→A100). "
                     "seeds를 주면 seed마다 한 작업. axis+arms를 주면 그 파라미터 하나만 바꾼 비교 한 작업. "
                     "character(팩 id)를 주면 그 캐릭터의 정체성 LoKr·트리거가 들어간다(workflow 생략 가능). "
+                    "한 장면에 여럿이면 characters(팩 id 목록, 같은 작풍)를, 어느 세계의 장면인지는 world(세계 id)를 준다. "
                     "끝은 wait로 기다린다.",
      "inputSchema": {"type": "object", "properties": {
          "workflow": {"type": "string", "description": "catalog의 워크플로 이름 (character면 생략 가능)"},
          "character": {"type": "string", "description": "정체성 LoRA를 학습한 캐릭터 팩 id"},
+         "characters": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 4,
+                        "description": "한 장면에 함께 나올 캐릭터 팩 id들 (character 대신)"},
+         "world": {"type": "string", "description": "장면이 속한 세계 id (조건에 기록만, 그래프는 그대로)"},
          "style": {"type": "string", "description": "character의 작풍 (생략하면 기본)"},
          "values": {"type": "object", "description": "파라미터 값. 빠진 것은 기본값"},
          "seeds": {"type": "array", "items": {"type": "integer"}, "maxItems": 32},
@@ -167,9 +171,10 @@ def call(world, name: str, args: dict) -> object:
                 "loras": [lo["name"] for lo in world.list_loras()],
                 "styles": {name: {"workflow": s["workflow"], "trainable": bool(s.get("profile") and s.get("lora_param"))}
                            for name, s in visual.load()["styles"].items()},
-                "packs": [{k: p[k] for k in ("id", "name", "stages", "stale")} for p in world.packs.all()]}
+                "packs": [{k: p[k] for k in ("id", "name", "stages", "stale", "identity_styles")} for p in world.packs.all()],
+                "worlds": [{"id": w["id"], "name": w["name"], "cast": w["cast"]} for w in world.packs.worlds()]}
     if name == "generate":
-        base = _pick(args, ("workflow", "prompt_job", "character", "style"))
+        base = _pick(args, ("workflow", "prompt_job", "character", "characters", "style", "world"))
         values = dict(args.get("values") or {})
         if args.get("axis") is not None or args.get("arms") is not None:
             if args.get("seeds"):

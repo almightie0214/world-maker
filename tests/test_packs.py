@@ -90,7 +90,8 @@ def test_create_pack(api):
     assert record["bytes"] == len(raw.content) and record["mode"] == "manual"
     assert record["from_job"] is None and record["edited"] is False and record["based_on"] == {}
     assert record["by"] == "agent" and record["at"]
-    assert api("GET", "/packs").json() == [{k: meta[k] for k in ("id", "name", "token", "version", "stages", "stale")}]
+    assert api("GET", "/packs").json() == [{**{k: meta[k] for k in ("id", "name", "token", "version", "stages", "stale")},
+                                           "identity_styles": []}]
     assert api("POST", "/packs", json={"concept": CONCEPT, "token": "ch_haneul"}).status_code == 409
     for bad_concept in ({"name": "하늘"}, {**CONCEPT, "seeds": ["하나"]}, {**CONCEPT, "place": 3}):
         assert api("POST", "/packs", json={"concept": bad_concept, "token": "ch_new"}).status_code == 400
